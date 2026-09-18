@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <persistence-unit name="veterinariaPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Clases del Modelo de Dominio -->
+        <class>ar.edu.unam.poo.model.Persona</class>
+        <class>ar.edu.unam.poo.model.Cliente</class>
+        <class>ar.edu.unam.poo.model.Veterinario</class>
+        <class>ar.edu.unam.poo.model.Mascota</class>
+        <class>ar.edu.unam.poo.model.Turno</class>
+        <class>ar.edu.unam.poo.model.DetalleServicio</class>
+        <class>ar.edu.unam.poo.model.Servicio</class>
+        <class>ar.edu.unam.poo.model.Peluqueria</class>
+        <class>ar.edu.unam.poo.model.Consulta</class>
+        <class>ar.edu.unam.poo.model.Vacunacion</class>
+        <class>ar.edu.unam.poo.model.Guarderia</class>
+        <class>ar.edu.unam.poo.model.TipoVacuna</class>
+        <class>ar.edu.unam.poo.model.HistorialMedico</class>
+
+        <properties>
+            <!-- Conexión a Base de Datos H2 en Archivo Local -->
+            <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:./data/veterinariadb;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1"/>
+            <property name="jakarta.persistence.jdbc.user" value="sa"/>
+            <property name="jakarta.persistence.jdbc.password" value=""/>
+
+            <!-- Configuración de Hibernate -->
+            <property name="hibernate.dialect" value="org.hibernate.dialect.H2Dialect"/>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.show_sql" value="false"/>
+            <property name="hibernate.format_sql" value="true"/>
+            <property name="hibernate.highlight_sql" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>

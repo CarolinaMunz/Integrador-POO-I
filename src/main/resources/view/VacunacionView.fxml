@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ar.edu.unam.poo.controller.VacunacionController"
+      spacing="16.0">
+
+    <!-- Header -->
+    <VBox styleClass="page-header">
+        <Label text="Control de Vacunaciones y Alertas de Vencimiento" styleClass="page-title" />
+        <Label text="Monitoreo de vacunas aplicadas, detección preventiva de dosis vencidas o a vencer en los próximos 30 días." styleClass="page-description" />
+    </VBox>
+
+    <!-- Resumen y Acciones -->
+    <HBox spacing="14.0" alignment="CENTER_LEFT" styleClass="card">
+        <Label text="Filtro de Alertas:" style="-fx-font-weight: bold; -fx-text-fill: #334155;" />
+        <RadioButton fx:id="rbTodas" text="Todas las Alertas" selected="true" onAction="#handleFiltrarAlertas" />
+        <RadioButton fx:id="rbVencidas" text="Solo Vencidas" onAction="#handleFiltrarAlertas" />
+        <RadioButton fx:id="rbProximas" text="Próximas a Vencer (30 días)" onAction="#handleFiltrarAlertas" />
+
+        <Region HBox.hgrow="ALWAYS" />
+
+        <Button text="Refrescar Alertas" styleClass="btn-secondary" onAction="#handleRefrescar" />
+        <Button text="+ Registrar Vacunación" styleClass="btn-primary" onAction="#handleNuevaVacunacion" />
+    </HBox>
+
+    <!-- Tabla de Alertas -->
+    <VBox spacing="10.0" styleClass="card" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT">
+            <Label text="Mascotas con Vacunas en Alerta de Vencimiento" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="lblTotalAlertas" text="0 alertas detectadas" style="-fx-text-fill: #b91c1c; -fx-font-weight: bold;" />
+        </HBox>
+
+        <TableView fx:id="tblAlertas" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colVacMascota" text="Mascota" prefWidth="150.0" />
+                <TableColumn fx:id="colVacDueño" text="Dueño" prefWidth="150.0" />
+                <TableColumn fx:id="colVacContacto" text="Teléfono Contacto" prefWidth="120.0" />
+                <TableColumn fx:id="colVacNombre" text="Vacuna" prefWidth="200.0" />
+                <TableColumn fx:id="colVacUltimaFecha" text="Última Aplicación" prefWidth="130.0" />
+                <TableColumn fx:id="colVacVencimiento" text="Fecha Vencimiento" prefWidth="130.0" />
+                <TableColumn fx:id="colVacEstado" text="Estado de Vigencia" prefWidth="170.0" />
+            </columns>
+        </TableView>
+
+        <HBox spacing="10.0" alignment="CENTER_RIGHT">
+            <Label text="Seleccione una alerta para agendar el turno de revacunación:" style="-fx-text-fill: #64748b;" />
+            <Button fx:id="btnAgendarTurno" text="📅 Agendar Turno para esta Mascota" styleClass="btn-primary" onAction="#handleAgendarTurno" disable="true" />
+        </HBox>
+    </VBox>
+
+</VBox>

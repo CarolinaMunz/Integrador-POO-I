@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ar.edu.unam.poo.controller.ClientesController"
+      spacing="16.0">
+
+    <!-- Header -->
+    <VBox styleClass="page-header">
+        <Label text="Gestión de Clientes y Mascotas" styleClass="page-title" />
+        <Label text="Administración integral de dueños, datos de contacto y sus respectivas mascotas." styleClass="page-description" />
+    </VBox>
+
+    <SplitPane dividerPositions="0.48" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+        <!-- COLUMNA IZQUIERDA: CLIENTES -->
+        <VBox spacing="12.0" styleClass="card">
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Clientes" style="-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #1e293b;" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button text="+ Nuevo Cliente" styleClass="btn-primary" onAction="#handleNuevoCliente" />
+            </HBox>
+
+            <HBox spacing="8.0" alignment="CENTER_LEFT">
+                <TextField fx:id="txtBuscarCliente" promptText="Buscar por nombre, apellido o DNI..." HBox.hgrow="ALWAYS" />
+                <Button text="Buscar" styleClass="btn-secondary" onAction="#handleBuscarCliente" />
+                <Button text="Limpiar" styleClass="btn-secondary" onAction="#handleLimpiarBusqueda" />
+            </HBox>
+
+            <TableView fx:id="tblClientes" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colCliDni" text="DNI" prefWidth="95.0" />
+                    <TableColumn fx:id="colCliNombre" text="Apellido y Nombre" prefWidth="180.0" />
+                    <TableColumn fx:id="colCliTelefono" text="Teléfono" prefWidth="110.0" />
+                </columns>
+            </TableView>
+
+            <HBox spacing="8.0" alignment="CENTER_RIGHT">
+                <Button text="Editar Cliente" styleClass="btn-secondary" onAction="#handleEditarCliente" />
+            </HBox>
+        </VBox>
+
+        <!-- COLUMNA DERECHA: MASCOTAS DEL CLIENTE SELECCIONADO -->
+        <VBox spacing="12.0" styleClass="card">
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <VBox spacing="2.0">
+                    <Label fx:id="lblMascotasTitulo" text="Mascotas del Cliente" style="-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #1e293b;" />
+                    <Label fx:id="lblClienteSeleccionado" text="Seleccione un cliente para gestionar sus mascotas" style="-fx-text-fill: #64748b; -fx-font-size: 12px;" />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnNuevaMascota" text="+ Nueva Mascota" styleClass="btn-primary" onAction="#handleNuevaMascota" disable="true" />
+            </HBox>
+
+            <TableView fx:id="tblMascotas" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colMasFicha" text="Ficha #" prefWidth="65.0" />
+                    <TableColumn fx:id="colMasNombre" text="Nombre" prefWidth="110.0" />
+                    <TableColumn fx:id="colMasEspecie" text="Especie" prefWidth="90.0" />
+                    <TableColumn fx:id="colMasRaza" text="Raza" prefWidth="110.0" />
+                    <TableColumn fx:id="colMasEdad" text="Edad" prefWidth="70.0" />
+                </columns>
+            </TableView>
+
+            <HBox spacing="8.0" alignment="CENTER_RIGHT">
+                <Button fx:id="btnHistorialMascota" text="🩺 Ver Historial" styleClass="btn-secondary" onAction="#handleVerHistorial" disable="true" />
+                <Button fx:id="btnBajaMascota" text="Baja Lógica" styleClass="btn-danger" onAction="#handleBajaMascota" disable="true" />
+            </HBox>
+        </VBox>
+    </SplitPane>
+
+</VBox>
