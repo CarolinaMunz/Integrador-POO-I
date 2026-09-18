@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ar.edu.unam.poo.controller.HistorialController"
+      spacing="16.0">
+
+    <!-- Header -->
+    <VBox styleClass="page-header">
+        <Label text="Historial Médico Clínico" styleClass="page-title" />
+        <Label text="Consulta cronológica de atenciones, diagnósticos, tratamientos y vacunaciones aplicadas a cada mascota." styleClass="page-description" />
+    </VBox>
+
+    <!-- Selector de Mascota y Filtros -->
+    <VBox spacing="12.0" styleClass="card">
+        <HBox spacing="12.0" alignment="CENTER_LEFT">
+            <Label text="Mascota:" style="-fx-font-weight: bold; -fx-text-fill: #334155;" />
+            <ComboBox fx:id="cbMascotas" promptText="Seleccione una mascota..." prefWidth="280.0" onAction="#handleSeleccionMascota" />
+
+            <Label text="Desde:" style="-fx-font-weight: bold; -fx-text-fill: #334155;" />
+            <DatePicker fx:id="dpDesde" prefWidth="130.0" />
+
+            <Label text="Hasta:" style="-fx-font-weight: bold; -fx-text-fill: #334155;" />
+            <DatePicker fx:id="dpHasta" prefWidth="130.0" />
+
+            <Button text="Filtrar" styleClass="btn-secondary" onAction="#handleFiltrar" />
+            <Button text="Limpiar Filtros" styleClass="btn-secondary" onAction="#handleLimpiarFiltros" />
+        </HBox>
+
+        <HBox fx:id="boxInfoMascota" spacing="20.0" alignment="CENTER_LEFT" style="-fx-background-color: #f8fafc; -fx-padding: 8 12; -fx-background-radius: 6; -fx-border-color: #e2e8f0; -fx-border-radius: 6;">
+            <Label fx:id="lblInfoMascota" text="Seleccione una mascota para consultar su historial clínico completo." style="-fx-text-fill: #475569; -fx-font-weight: bold;" />
+        </HBox>
+    </VBox>
+
+    <!-- Detalle del Historial Médico -->
+    <SplitPane dividerPositions="0.45" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+        <!-- Lista / Tabla de Atenciones -->
+        <VBox spacing="10.0" styleClass="card">
+            <Label text="Atenciones Médicas Registradas" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;" />
+            <TableView fx:id="tblHistorial" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colHistFecha" text="Fecha y Hora" prefWidth="130.0" />
+                    <TableColumn fx:id="colHistVeterinario" text="Veterinario" prefWidth="160.0" />
+                    <TableColumn fx:id="colHistServicios" text="Servicios" prefWidth="160.0" />
+                </columns>
+            </TableView>
+        </VBox>
+
+        <!-- Panel de Detalle del Registro Seleccionado -->
+        <VBox spacing="12.0" styleClass="card">
+            <Label text="Detalle de la Atención Médica" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;" />
+            
+            <VBox spacing="6.0">
+                <Label text="Diagnóstico Clínico:" style="-fx-font-weight: bold; -fx-text-fill: #334155;" />
+                <TextArea fx:id="txtDiagnostico" editable="false" wrapText="true" prefRowCount="3" style="-fx-background-color: #f8fafc;" />
+            </VBox>
+
+            <VBox spacing="6.0">
+                <Label text="Tratamiento / Indicaciones:" style="-fx-font-weight: bold; -fx-text-fill: #334155;" />
+                <TextArea fx:id="txtTratamiento" editable="false" wrapText="true" prefRowCount="3" style="-fx-background-color: #f8fafc;" />
+            </VBox>
+
+            <VBox spacing="6.0">
+                <Label text="Observaciones / Vacunación:" style="-fx-font-weight: bold; -fx-text-fill: #334155;" />
+                <TextArea fx:id="txtObservaciones" editable="false" wrapText="true" prefRowCount="2" style="-fx-background-color: #f8fafc;" />
+            </VBox>
+        </VBox>
+    </SplitPane>
+
+</VBox>

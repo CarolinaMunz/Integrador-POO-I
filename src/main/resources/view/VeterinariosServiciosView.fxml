@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ar.edu.unam.poo.controller.VeterinariosServiciosController"
+      spacing="16.0">
+
+    <!-- Header -->
+    <VBox styleClass="page-header">
+        <Label text="Gestión de Veterinarios y Catálogo de Servicios" styleClass="page-title" />
+        <Label text="Configuración del cuerpo médico profesional y oferta de servicios clínicos con sus aranceles y duraciones." styleClass="page-description" />
+    </VBox>
+
+    <SplitPane dividerPositions="0.5" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+        <!-- PANEL IZQUIERDO: VETERINARIOS -->
+        <VBox spacing="12.0" styleClass="card">
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Veterinarios del Staff" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button text="+ Nuevo Veterinario" styleClass="btn-primary" onAction="#handleNuevoVeterinario" />
+            </HBox>
+
+            <TableView fx:id="tblVeterinarios" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colVetMatricula" text="Matrícula" prefWidth="95.0" />
+                    <TableColumn fx:id="colVetNombre" text="Nombre y Apellido" prefWidth="170.0" />
+                    <TableColumn fx:id="colVetEspecialidades" text="Especialidades" prefWidth="200.0" />
+                </columns>
+            </TableView>
+        </VBox>
+
+        <!-- PANEL DERECHO: SERVICIOS -->
+        <VBox spacing="12.0" styleClass="card">
+            <HBox spacing="10.0" alignment="CENTER_LEFT">
+                <Label text="Catálogo de Servicios Clínicos" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button text="+ Nuevo Servicio" styleClass="btn-primary" onAction="#handleNuevoServicio" />
+            </HBox>
+
+            <TableView fx:id="tblServicios" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colSerNombre" text="Servicio" prefWidth="180.0" />
+                    <TableColumn fx:id="colSerPrecio" text="Precio Base ($)" prefWidth="110.0" />
+                    <TableColumn fx:id="colSerDuracion" text="Duración (min)" prefWidth="100.0" />
+                    <TableColumn fx:id="colSerTipo" text="Tipo" prefWidth="90.0" />
+                </columns>
+            </TableView>
+        </VBox>
+    </SplitPane>
+
+</VBox>

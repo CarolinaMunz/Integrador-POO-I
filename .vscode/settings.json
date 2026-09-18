@@ -1,0 +1,10 @@
+{
+    "css.validate": false,
+    "css.lint.vendorPrefix": "ignore",
+    "css.lint.unknownVendorSpecificProperties": "ignore",
+    "css.lint.unknownProperties": "ignore",
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.server.launchMode": "Standard",
+    "java.import.maven.enabled": true
+}

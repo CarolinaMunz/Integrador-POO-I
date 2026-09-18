@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ar.edu.unam.poo.controller.TurnosController"
+      spacing="16.0">
+
+    <!-- Header -->
+    <VBox styleClass="page-header">
+        <Label text="Gestión de Turnos" styleClass="page-title" />
+        <Label text="Visualización diaria, programación, confirmación, atención y cancelación de turnos veterinarios." styleClass="page-description" />
+    </VBox>
+
+    <!-- Barra de Filtro y Nuevo Turno -->
+    <HBox spacing="14.0" alignment="CENTER_LEFT" styleClass="card">
+        <Label text="Fecha de Turnos:" style="-fx-font-weight: bold; -fx-text-fill: #334155;" />
+        <DatePicker fx:id="dpFechaTurnos" onAction="#handleCambioFecha" />
+        <Button text="Hoy" styleClass="btn-secondary" onAction="#handleHoy" />
+        <Button text="Refrescar" styleClass="btn-secondary" onAction="#handleRefrescar" />
+
+        <Region HBox.hgrow="ALWAYS" />
+
+        <Button text="+ Programar Nuevo Turno" styleClass="btn-primary" onAction="#handleNuevoTurno" />
+    </HBox>
+
+    <!-- Tabla de Turnos del Día -->
+    <VBox spacing="12.0" styleClass="card" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT">
+            <Label fx:id="lblResumenFecha" text="Turnos para el día de hoy" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="lblCantidadTurnos" text="0 turnos" style="-fx-text-fill: #64748b; -fx-font-weight: bold;" />
+        </HBox>
+
+        <TableView fx:id="tblTurnos" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colTurnoHora" text="Hora" prefWidth="80.0" />
+                <TableColumn fx:id="colTurnoMascota" text="Mascota" prefWidth="150.0" />
+                <TableColumn fx:id="colTurnoCliente" text="Cliente / Dueño" prefWidth="160.0" />
+                <TableColumn fx:id="colTurnoVeterinario" text="Veterinario" prefWidth="170.0" />
+                <TableColumn fx:id="colTurnoServicios" text="Servicios Incluidos" prefWidth="210.0" />
+                <TableColumn fx:id="colTurnoDuracion" text="Duración" prefWidth="85.0" />
+                <TableColumn fx:id="colTurnoPrecio" text="Total ($)" prefWidth="100.0" />
+                <TableColumn fx:id="colTurnoEstado" text="Estado" prefWidth="110.0" />
+            </columns>
+        </TableView>
+
+        <!-- Barra de Acciones sobre el Turno seleccionado -->
+        <HBox spacing="10.0" alignment="CENTER_RIGHT">
+            <Label text="Acciones:" style="-fx-font-weight: bold; -fx-text-fill: #64748b;" />
+            <Button fx:id="btnConfirmar" text="✓ Confirmar Turno" styleClass="btn-warning" onAction="#handleConfirmarTurno" disable="true" />
+            <Button fx:id="btnAtender" text="🩺 Atender Turno" styleClass="btn-success" onAction="#handleAtenderTurno" disable="true" />
+            <Button fx:id="btnCancelar" text="✕ Cancelar Turno" styleClass="btn-danger" onAction="#handleCancelarTurno" disable="true" />
+        </HBox>
+    </VBox>
+
+</VBox>
