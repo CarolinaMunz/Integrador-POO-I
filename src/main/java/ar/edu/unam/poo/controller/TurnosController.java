@@ -385,7 +385,7 @@ public class TurnosController implements Initializable {
 
                     turnoService.agendarTurno(masc.getNroFicha(), vet.getId(), fechaHora, seleccionados);
                     return true;
-                } catch (Exception ex) {
+                } catch (ReglaNegocioException | NumberFormatException ex) {
                     mostrarAlerta(Alert.AlertType.ERROR, "Error al Agendar Turno", ex.getMessage());
                     return false;
                 }

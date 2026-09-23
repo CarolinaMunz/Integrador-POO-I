@@ -1,28 +1,41 @@
 package ar.edu.unam.poo;
 
-import ar.edu.unam.poo.exception.CancelacionInvalidaException;
-import ar.edu.unam.poo.exception.ReglaNegocioException;
-import ar.edu.unam.poo.model.Cliente;
-import ar.edu.unam.poo.model.Consulta;
-import ar.edu.unam.poo.model.EspecieAnimal;
-import ar.edu.unam.poo.model.Especialidad;
-import ar.edu.unam.poo.model.Mascota;
-import ar.edu.unam.poo.model.Peluqueria;
-import ar.edu.unam.poo.model.TipoEstado;
-import ar.edu.unam.poo.model.TipoVacuna;
-import ar.edu.unam.poo.model.Turno;
-import ar.edu.unam.poo.model.Veterinario;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
-import static org.junit.jupiter.api.Assertions.*;
+import ar.edu.unam.poo.exception.CancelacionInvalidaException;
+import ar.edu.unam.poo.exception.ReglaNegocioException;
+import ar.edu.unam.poo.model.Cliente;
+import ar.edu.unam.poo.model.Consulta;
+import ar.edu.unam.poo.model.Especialidad;
+import ar.edu.unam.poo.model.EspecieAnimal;
+import ar.edu.unam.poo.model.Mascota;
+import ar.edu.unam.poo.model.Peluqueria;
+import ar.edu.unam.poo.model.Servicio;
+import ar.edu.unam.poo.model.TipoEstado;
+import ar.edu.unam.poo.model.TipoVacuna;
+import ar.edu.unam.poo.model.Turno;
+import ar.edu.unam.poo.model.Veterinario;
+import ar.edu.unam.poo.service.ClienteService;
+import ar.edu.unam.poo.service.ServicioService;
+import ar.edu.unam.poo.service.TurnoService;
+import ar.edu.unam.poo.service.VeterinarioService;
 
 public class TurnoTest {
+
+    private static final AtomicLong IDENTIFICADOR_TEST = new AtomicLong(
+            System.currentTimeMillis() % 100_000_000L);
 
     private Cliente cliente;
     private Mascota mascota;
@@ -32,11 +45,13 @@ public class TurnoTest {
 
     @BeforeEach
     public void setUp() {
-        cliente = new Cliente("Juan", "García", "30111222", "3764-111111", "juan@test.com");
+        String identificador = String.valueOf(IDENTIFICADOR_TEST.incrementAndGet());
+        cliente = new Cliente("Juan", "García", identificador, "3764-111111", "juan@test.com");
         mascota = new Mascota("Firulais", "Mestizo", LocalDate.now().minusYears(4), EspecieAnimal.PERRO, cliente);
         cliente.agregarMascota(mascota);
 
-        veterinario = new Veterinario("Laura", "Benítez", "33444555", "3764-222222", "laura@vet.com", "MP-555");
+        veterinario = new Veterinario("Laura", "Benítez", "9" + identificador, "3764-222222", "laura@vet.com",
+            "MP-" + identificador);
         veterinario.agregarEspecialidad(Especialidad.MEDICINA_INTERNA);
 
         consulta = new Consulta("Consulta General", new BigDecimal("10000.00"), 30);
@@ -170,5 +185,64 @@ public class TurnoTest {
     public void testCalculoEdadMascota() {
         Mascota m = new Mascota("Puppy", "Caniche", LocalDate.now().minusYears(5), EspecieAnimal.PERRO, cliente);
         assertEquals(5, m.calcularEdad());
+    }
+
+    @Test
+    @DisplayName("No se permite registrar una mascota con fecha de nacimiento futura")
+    public void testNoPermiteMascotaConNacimientoFutura() {
+        ClienteService clienteService = new ClienteService();
+        Cliente clientePersistido = clienteService.registrarCliente(cliente);
+
+        Mascota futura = new Mascota("Bebe", "Conejo", LocalDate.now().plusDays(10), EspecieAnimal.CONEJO, clientePersistido);
+
+        assertThrows(ReglaNegocioException.class,
+                () -> clienteService.registrarMascota(clientePersistido.getId(), futura));
+    }
+
+    @Test
+    @DisplayName("No se permite agendar un turno para una fecha pasada")
+    public void testNoPermiteAgendarTurnoEnFechaPasada() {
+        ClienteService clienteService = new ClienteService();
+        Cliente clientePersistido = clienteService.registrarCliente(cliente);
+        Mascota mascotaPersistida = clienteService.registrarMascota(clientePersistido.getId(), mascota);
+
+        VeterinarioService veterinarioService = new VeterinarioService();
+        Veterinario veterinarioPersistido = veterinarioService.registrarVeterinario(veterinario);
+
+        ServicioService servicioService = new ServicioService();
+        Servicio servicioPersistido = servicioService.registrarServicio(consulta);
+
+        TurnoService turnoService = new TurnoService();
+        LocalDateTime fechaPasada = LocalDateTime.now().minusDays(1).withHour(10).withMinute(0);
+
+        assertThrows(
+                ReglaNegocioException.class,
+                () -> turnoService.agendarTurno(
+                        mascotaPersistida.getNroFicha(),
+                        veterinarioPersistido.getId(),
+                        fechaPasada,
+                        List.of(servicioPersistido)));
+    }
+
+    @Test
+    @DisplayName("Se puede dar de baja lógica a un veterinario")
+    public void testBajaLogicaVeterinario() {
+        VeterinarioService veterinarioService = new VeterinarioService();
+        Veterinario veterinarioPersistido = veterinarioService.registrarVeterinario(veterinario);
+
+        veterinarioService.darDeBajaVeterinario(veterinarioPersistido.getId());
+
+        assertFalse(veterinarioService.buscarPorId(veterinarioPersistido.getId()).orElseThrow().isActivo());
+    }
+
+    @Test
+    @DisplayName("Se puede dar de baja lógica a un servicio clínico")
+    public void testBajaLogicaServicio() {
+        ServicioService servicioService = new ServicioService();
+        Servicio servicioPersistido = servicioService.registrarServicio(consulta);
+
+        servicioService.darDeBajaServicio(servicioPersistido.getId());
+
+        assertFalse(servicioService.buscarPorId(servicioPersistido.getId()).orElseThrow().isActivo());
     }
 }

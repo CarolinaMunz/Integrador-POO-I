@@ -1,13 +1,15 @@
 package ar.edu.unam.poo.service;
 
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
 import ar.edu.unam.poo.exception.EntidadNoEncontradaException;
 import ar.edu.unam.poo.exception.ReglaNegocioException;
 import ar.edu.unam.poo.model.Cliente;
 import ar.edu.unam.poo.model.Mascota;
 import ar.edu.unam.poo.repository.ClienteRepository;
 import ar.edu.unam.poo.repository.MascotaRepository;
-import java.util.List;
-import java.util.Optional;
 
 public class ClienteService {
 
@@ -61,6 +63,9 @@ public class ClienteService {
         }
         if (mascota.getFechaNacimiento() == null) {
             throw new ReglaNegocioException("La fecha de nacimiento de la mascota es obligatoria.");
+        }
+        if (mascota.getFechaNacimiento().isAfter(LocalDate.now())) {
+            throw new ReglaNegocioException("La fecha de nacimiento no puede ser futura.");
         }
         if (mascota.getEspecie() == null) {
             throw new ReglaNegocioException("La especie de la mascota es obligatoria.");

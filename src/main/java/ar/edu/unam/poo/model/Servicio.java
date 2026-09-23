@@ -1,5 +1,8 @@
 package ar.edu.unam.poo.model;
 
+import java.math.BigDecimal;
+import java.util.Objects;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -8,8 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
-import java.util.Objects;
 
 /**
  * Clase base abstracta para todos los servicios ofrecidos por la veterinaria.
@@ -32,6 +33,9 @@ public abstract class Servicio {
 
     @Column(nullable = false)
     private Integer duracion; // En minutos
+
+    @Column(nullable = false)
+    private boolean activo = true;
 
     public Servicio() {
     }
@@ -72,6 +76,14 @@ public abstract class Servicio {
 
     public void setDuracion(Integer duracion) {
         this.duracion = duracion;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 
     /**

@@ -16,7 +16,7 @@ import java.util.List;
 public class Cliente extends Persona {
 
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Mascota> mascotas = new ArrayList<>();
+    private final List<Mascota> mascotas = new ArrayList<>();
 
     public Cliente() {
         super();

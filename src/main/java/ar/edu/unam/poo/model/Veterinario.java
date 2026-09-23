@@ -1,5 +1,13 @@
 package ar.edu.unam.poo.model;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -10,13 +18,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 /**
  * Representa a un profesional veterinario de la clínica.
@@ -27,6 +28,9 @@ public class Veterinario extends Persona {
 
     @Column(nullable = false, unique = true, length = 50)
     private String matricula;
+
+    @Column(nullable = false)
+    private boolean activo = true;
 
     @ElementCollection(targetClass = Especialidad.class, fetch = FetchType.EAGER)
     @CollectionTable(name = "veterinario_especialidades", joinColumns = @JoinColumn(name = "veterinario_id"))
@@ -52,6 +56,14 @@ public class Veterinario extends Persona {
 
     public void setMatricula(String matricula) {
         this.matricula = matricula;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 
     public Set<Especialidad> getEspecialidades() {

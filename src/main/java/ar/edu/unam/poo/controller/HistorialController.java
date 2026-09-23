@@ -140,8 +140,11 @@ public class HistorialController implements Initializable {
     }
 
     private void limpiarDetalle() {
-        txtDiagnostico.clear();
-        txtTratamiento.clear();
-        txtObservaciones.clear();
+        txtDiagnostico.setText("");
+        txtDiagnostico.setPromptText("Seleccione una atención para ver el diagnóstico.");
+        txtTratamiento.setText("");
+        txtTratamiento.setPromptText("Seleccione una atención para ver el tratamiento.");
+        txtObservaciones.setText("");
+        txtObservaciones.setPromptText("Aquí aparecerán observaciones y vacunas aplicadas.");
     }
 }

@@ -1,11 +1,12 @@
 package ar.edu.unam.poo.repository;
 
+import java.util.List;
+import java.util.Optional;
+
 import ar.edu.unam.poo.model.Servicio;
 import ar.edu.unam.poo.model.TipoVacuna;
 import ar.edu.unam.poo.util.JpaUtil;
 import jakarta.persistence.EntityManager;
-import java.util.List;
-import java.util.Optional;
 
 public class ServicioRepository extends BaseRepository {
 
@@ -15,6 +16,17 @@ public class ServicioRepository extends BaseRepository {
 
     public List<Servicio> findAll() {
         return findAll(Servicio.class);
+    }
+
+    public List<Servicio> findActivos() {
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                    "SELECT s FROM Servicio s WHERE s.activo = true ORDER BY s.nombre",
+                    Servicio.class).getResultList();
+        } finally {
+            em.close();
+        }
     }
 
     public Optional<TipoVacuna> findTipoVacunaById(Long id) {

@@ -22,7 +22,6 @@ public class App extends Application {
             initializer.inicializarSiEsNecesario();
         } catch (Exception e) {
             System.err.println("Advertencia al inicializar datos base: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 

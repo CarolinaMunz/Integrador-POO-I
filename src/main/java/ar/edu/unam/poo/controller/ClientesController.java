@@ -1,5 +1,11 @@
 package ar.edu.unam.poo.controller;
 
+import java.net.URL;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.ResourceBundle;
+
 import ar.edu.unam.poo.exception.ReglaNegocioException;
 import ar.edu.unam.poo.model.Cliente;
 import ar.edu.unam.poo.model.EspecieAnimal;
@@ -11,14 +17,18 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
-
-import java.net.URL;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
-import java.util.ResourceBundle;
 
 public class ClientesController implements Initializable {
 
@@ -200,13 +210,28 @@ public class ClientesController implements Initializable {
     }
 
     @FXML
+    public void handleEditarMascota() {
+        Mascota mascotaSeleccionada = tblMascotas.getSelectionModel().getSelectedItem();
+        if (mascotaSeleccionada == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Debe seleccionar una mascota para editar.");
+            return;
+        }
+
+        mostrarDialogoMascota(mascotaSeleccionada, "Editar Mascota", "Actualizar datos de la mascota");
+    }
+
+    @FXML
     public void handleNuevaMascota() {
         if (clienteSeleccionado == null)
             return;
 
+        mostrarDialogoMascota(null, "Nueva Mascota", "Registrar mascota para: " + clienteSeleccionado.getNombreCompleto());
+    }
+
+    private void mostrarDialogoMascota(Mascota mascotaAEditar, String titulo, String header) {
         Dialog<Mascota> dialog = new Dialog<>();
-        dialog.setTitle("Nueva Mascota");
-        dialog.setHeaderText("Registrar mascota para: " + clienteSeleccionado.getNombreCompleto());
+        dialog.setTitle(titulo);
+        dialog.setHeaderText(header);
 
         ButtonType btnGuardar = new ButtonType("Guardar", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(btnGuardar, ButtonType.CANCEL);
@@ -216,11 +241,11 @@ public class ClientesController implements Initializable {
         grid.setVgap(10);
         grid.setPadding(new Insets(20, 150, 10, 10));
 
-        TextField txtNombre = new TextField();
-        TextField txtRaza = new TextField();
+        TextField txtNombre = new TextField(mascotaAEditar != null ? mascotaAEditar.getNombre() : "");
+        TextField txtRaza = new TextField(mascotaAEditar != null ? mascotaAEditar.getRaza() : "");
         ComboBox<EspecieAnimal> cbEspecie = new ComboBox<>(FXCollections.observableArrayList(EspecieAnimal.values()));
-        cbEspecie.setValue(EspecieAnimal.PERRO);
-        DatePicker dpNacimiento = new DatePicker(LocalDate.now().minusYears(1));
+        cbEspecie.setValue(mascotaAEditar != null ? mascotaAEditar.getEspecie() : EspecieAnimal.PERRO);
+        DatePicker dpNacimiento = new DatePicker(mascotaAEditar != null ? mascotaAEditar.getFechaNacimiento() : LocalDate.now().minusYears(1));
 
         grid.add(new Label("Nombre:"), 0, 0);
         grid.add(txtNombre, 1, 0);
@@ -235,12 +260,15 @@ public class ClientesController implements Initializable {
 
         dialog.setResultConverter(dialogButton -> {
             if (dialogButton == btnGuardar) {
-                return new Mascota(
-                        txtNombre.getText().trim(),
-                        txtRaza.getText().trim(),
-                        dpNacimiento.getValue(),
-                        cbEspecie.getValue(),
-                        clienteSeleccionado);
+                Mascota mascota = mascotaAEditar != null ? mascotaAEditar : new Mascota();
+                mascota.setNombre(txtNombre.getText().trim());
+                mascota.setRaza(txtRaza.getText().trim());
+                mascota.setFechaNacimiento(dpNacimiento.getValue());
+                mascota.setEspecie(cbEspecie.getValue());
+                if (mascotaAEditar == null) {
+                    mascota.setCliente(clienteSeleccionado);
+                }
+                return mascota;
             }
             return null;
         });
@@ -248,9 +276,14 @@ public class ClientesController implements Initializable {
         Optional<Mascota> resultado = dialog.showAndWait();
         resultado.ifPresent(m -> {
             try {
-                clienteService.registrarMascota(clienteSeleccionado.getId(), m);
+                if (mascotaAEditar == null) {
+                    clienteService.registrarMascota(clienteSeleccionado.getId(), m);
+                    mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Mascota registrada exitosamente.");
+                } else {
+                    clienteService.registrarMascota(m.getCliente().getId(), m);
+                    mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Mascota actualizada exitosamente.");
+                }
                 actualizarMascotasDeCliente();
-                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Mascota registrada exitosamente.");
             } catch (Exception e) {
                 mostrarAlerta(Alert.AlertType.ERROR, "Error", e.getMessage());
             }

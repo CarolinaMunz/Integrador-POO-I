@@ -1,5 +1,13 @@
 package ar.edu.unam.poo.controller;
 
+import java.math.BigDecimal;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.ResourceBundle;
+import java.util.stream.Collectors;
+
 import ar.edu.unam.poo.model.Consulta;
 import ar.edu.unam.poo.model.Especialidad;
 import ar.edu.unam.poo.model.Guarderia;
@@ -16,17 +24,19 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
-
-import java.math.BigDecimal;
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
 public class VeterinariosServiciosController implements Initializable {
 
@@ -94,10 +104,25 @@ public class VeterinariosServiciosController implements Initializable {
     }
 
     @FXML
+    public void handleEditarVeterinario() {
+        Veterinario veterinarioSeleccionado = tblVeterinarios.getSelectionModel().getSelectedItem();
+        if (veterinarioSeleccionado == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Debe seleccionar un veterinario para editar.");
+            return;
+        }
+
+        mostrarDialogoVeterinario(veterinarioSeleccionado, "Editar Veterinario", "Actualizar datos del profesional");
+    }
+
+    @FXML
     public void handleNuevoVeterinario() {
+        mostrarDialogoVeterinario(null, "Nuevo Veterinario", "Alta de profesional médico veterinario");
+    }
+
+    private void mostrarDialogoVeterinario(Veterinario veterinarioAEditar, String titulo, String header) {
         Dialog<Veterinario> dialog = new Dialog<>();
-        dialog.setTitle("Nuevo Veterinario");
-        dialog.setHeaderText("Alta de profesional médico veterinario");
+        dialog.setTitle(titulo);
+        dialog.setHeaderText(header);
 
         ButtonType btnGuardar = new ButtonType("Guardar", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(btnGuardar, ButtonType.CANCEL);
@@ -107,12 +132,12 @@ public class VeterinariosServiciosController implements Initializable {
         grid.setVgap(10);
         grid.setPadding(new Insets(20, 100, 10, 10));
 
-        TextField txtNombre = new TextField();
-        TextField txtApellido = new TextField();
-        TextField txtDni = new TextField();
-        TextField txtTelefono = new TextField();
-        TextField txtEmail = new TextField();
-        TextField txtMatricula = new TextField();
+        TextField txtNombre = new TextField(veterinarioAEditar != null ? veterinarioAEditar.getNombre() : "");
+        TextField txtApellido = new TextField(veterinarioAEditar != null ? veterinarioAEditar.getApellido() : "");
+        TextField txtDni = new TextField(veterinarioAEditar != null ? veterinarioAEditar.getDni() : "");
+        TextField txtTelefono = new TextField(veterinarioAEditar != null ? veterinarioAEditar.getTelefono() : "");
+        TextField txtEmail = new TextField(veterinarioAEditar != null ? veterinarioAEditar.getEmail() : "");
+        TextField txtMatricula = new TextField(veterinarioAEditar != null ? veterinarioAEditar.getMatricula() : "");
 
         VBox boxEspecialidades = new VBox(4);
         List<CheckBox> checkBoxes = new ArrayList<>();
@@ -142,13 +167,14 @@ public class VeterinariosServiciosController implements Initializable {
 
         dialog.setResultConverter(btn -> {
             if (btn == btnGuardar) {
-                Veterinario v = new Veterinario(
-                        txtNombre.getText().trim(),
-                        txtApellido.getText().trim(),
-                        txtDni.getText().trim(),
-                        txtTelefono.getText().trim(),
-                        txtEmail.getText().trim(),
-                        txtMatricula.getText().trim());
+                Veterinario v = veterinarioAEditar != null ? veterinarioAEditar : new Veterinario();
+                v.setNombre(txtNombre.getText().trim());
+                v.setApellido(txtApellido.getText().trim());
+                v.setDni(txtDni.getText().trim());
+                v.setTelefono(txtTelefono.getText().trim());
+                v.setEmail(txtEmail.getText().trim());
+                v.setMatricula(txtMatricula.getText().trim());
+                v.getEspecialidades().forEach(v::removerEspecialidad);
                 for (CheckBox chk : checkBoxes) {
                     if (chk.isSelected()) {
                         v.agregarEspecialidad((Especialidad) chk.getUserData());
@@ -164,7 +190,8 @@ public class VeterinariosServiciosController implements Initializable {
             try {
                 veterinarioService.registrarVeterinario(v);
                 cargarDatos();
-                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Veterinario registrado correctamente.");
+                String accion = veterinarioAEditar == null ? "registrado" : "actualizado";
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Veterinario " + accion + " correctamente.");
             } catch (Exception e) {
                 mostrarAlerta(Alert.AlertType.ERROR, "Error", e.getMessage());
             }
@@ -172,10 +199,45 @@ public class VeterinariosServiciosController implements Initializable {
     }
 
     @FXML
+    public void handleBajaVeterinario() {
+        Veterinario veterinarioSeleccionado = tblVeterinarios.getSelectionModel().getSelectedItem();
+        if (veterinarioSeleccionado == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Debe seleccionar un veterinario para darlo de baja.");
+            return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "¿Desea dar de baja lógica a " + veterinarioSeleccionado.getNombreCompleto() + "?",
+                ButtonType.YES, ButtonType.NO);
+        confirm.setTitle("Confirmar Baja Lógica");
+        Optional<ButtonType> response = confirm.showAndWait();
+        if (response.isPresent() && response.get() == ButtonType.YES) {
+            veterinarioService.darDeBajaVeterinario(veterinarioSeleccionado.getId());
+            cargarDatos();
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Baja realizada", "El veterinario fue dado de baja lógica.");
+        }
+    }
+
+    @FXML
     public void handleNuevoServicio() {
+        mostrarDialogoServicio(null, "Nuevo Servicio", "Configurar nuevo servicio en el catálogo");
+    }
+
+    @FXML
+    public void handleEditarServicio() {
+        Servicio servicioSeleccionado = tblServicios.getSelectionModel().getSelectedItem();
+        if (servicioSeleccionado == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Debe seleccionar un servicio para editar.");
+            return;
+        }
+
+        mostrarDialogoServicio(servicioSeleccionado, "Editar Servicio", "Actualizar información del servicio");
+    }
+
+    private void mostrarDialogoServicio(Servicio servicioAEditar, String titulo, String header) {
         Dialog<Servicio> dialog = new Dialog<>();
-        dialog.setTitle("Nuevo Servicio");
-        dialog.setHeaderText("Configurar nuevo servicio en el catálogo");
+        dialog.setTitle(titulo);
+        dialog.setHeaderText(header);
 
         ButtonType btnGuardar = new ButtonType("Guardar", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(btnGuardar, ButtonType.CANCEL);
@@ -185,17 +247,21 @@ public class VeterinariosServiciosController implements Initializable {
         grid.setVgap(10);
         grid.setPadding(new Insets(20, 100, 10, 10));
 
-        TextField txtNombre = new TextField();
-        TextField txtPrecio = new TextField("10000.00");
-        Spinner<Integer> spDuracion = new Spinner<>(5, 360, 30, 5);
+        TextField txtNombre = new TextField(servicioAEditar != null ? servicioAEditar.getNombre() : "");
+        TextField txtPrecio = new TextField(servicioAEditar != null ? servicioAEditar.getPrecio().toPlainString() : "10000.00");
+        Spinner<Integer> spDuracion = new Spinner<>(5, 360, servicioAEditar != null ? servicioAEditar.getDuracion() : 30, 5);
 
         ComboBox<String> cbTipo = new ComboBox<>(FXCollections.observableArrayList(
                 "Consulta Médica", "Peluquería", "Guardería de Día", "Vacunación"));
-        cbTipo.setValue("Consulta Médica");
+        String tipoInicial = servicioAEditar == null ? "Consulta Médica" : (servicioAEditar instanceof Consulta ? "Consulta Médica" : servicioAEditar instanceof Peluqueria ? "Peluquería" : servicioAEditar instanceof Guarderia ? "Guardería de Día" : "Vacunación");
+        cbTipo.setValue(tipoInicial);
 
         ComboBox<TipoVacuna> cbTipoVacuna = new ComboBox<>(
                 FXCollections.observableArrayList(vacunacionService.listarTiposVacuna()));
-        cbTipoVacuna.setDisable(true);
+        cbTipoVacuna.setDisable(!"Vacunación".equals(tipoInicial));
+        if (servicioAEditar instanceof Vacunacion vac) {
+            cbTipoVacuna.setValue(vac.getTipoVacuna());
+        }
 
         cbTipo.setOnAction(e -> {
             cbTipoVacuna.setDisable(!"Vacunación".equals(cbTipo.getValue()));
@@ -221,20 +287,47 @@ public class VeterinariosServiciosController implements Initializable {
                 BigDecimal precio = new BigDecimal(txtPrecio.getText().trim());
                 int duracion = spDuracion.getValue();
 
+                Servicio servicio = servicioAEditar != null ? servicioAEditar : null;
                 switch (tipo) {
                     case "Consulta Médica" -> {
-                        return new Consulta(nombre, precio, duracion);
+                        if (servicio == null || !(servicio instanceof Consulta)) {
+                            servicio = new Consulta(nombre, precio, duracion);
+                        } else {
+                            servicio.setNombre(nombre);
+                            servicio.setPrecio(precio);
+                            servicio.setDuracion(duracion);
+                        }
                     }
                     case "Peluquería" -> {
-                        return new Peluqueria(nombre, precio, duracion, "General");
+                        if (servicio == null || !(servicio instanceof Peluqueria)) {
+                            servicio = new Peluqueria(nombre, precio, duracion, "General");
+                        } else {
+                            servicio.setNombre(nombre);
+                            servicio.setPrecio(precio);
+                            servicio.setDuracion(duracion);
+                        }
                     }
                     case "Guardería de Día" -> {
-                        return new Guarderia(nombre, precio, duracion, 10);
+                        if (servicio == null || !(servicio instanceof Guarderia)) {
+                            servicio = new Guarderia(nombre, precio, duracion, 10);
+                        } else {
+                            servicio.setNombre(nombre);
+                            servicio.setPrecio(precio);
+                            servicio.setDuracion(duracion);
+                        }
                     }
                     case "Vacunación" -> {
-                        return new Vacunacion(nombre, precio, duracion, cbTipoVacuna.getValue(), 1);
+                        if (servicio == null || !(servicio instanceof Vacunacion)) {
+                            servicio = new Vacunacion(nombre, precio, duracion, cbTipoVacuna.getValue(), 1);
+                        } else {
+                            servicio.setNombre(nombre);
+                            servicio.setPrecio(precio);
+                            servicio.setDuracion(duracion);
+                            ((Vacunacion) servicio).setTipoVacuna(cbTipoVacuna.getValue());
+                        }
                     }
                 }
+                return servicio;
             }
             return null;
         });
@@ -244,11 +337,32 @@ public class VeterinariosServiciosController implements Initializable {
             try {
                 servicioService.registrarServicio(s);
                 cargarDatos();
-                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Servicio agregado al catálogo exitosamente.");
+                String accion = servicioAEditar == null ? "agregado" : "actualizado";
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Servicio " + accion + " en el catálogo exitosamente.");
             } catch (Exception e) {
                 mostrarAlerta(Alert.AlertType.ERROR, "Error", e.getMessage());
             }
         });
+    }
+
+    @FXML
+    public void handleBajaServicio() {
+        Servicio servicioSeleccionado = tblServicios.getSelectionModel().getSelectedItem();
+        if (servicioSeleccionado == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Debe seleccionar un servicio para darlo de baja.");
+            return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "¿Desea dar de baja lógica al servicio " + servicioSeleccionado.getNombre() + "?",
+                ButtonType.YES, ButtonType.NO);
+        confirm.setTitle("Confirmar Baja Lógica");
+        Optional<ButtonType> response = confirm.showAndWait();
+        if (response.isPresent() && response.get() == ButtonType.YES) {
+            servicioService.darDeBajaServicio(servicioSeleccionado.getId());
+            cargarDatos();
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Baja realizada", "El servicio fue dado de baja lógica.");
+        }
     }
 
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
