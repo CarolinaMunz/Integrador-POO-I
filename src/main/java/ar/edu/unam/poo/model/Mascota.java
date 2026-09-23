@@ -54,7 +54,7 @@ public class Mascota {
 
     @OneToMany(mappedBy = "mascota", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @OrderBy("fechaHora DESC")
-    private List<Turno> turnos = new ArrayList<>();
+    private final List<Turno> turnos = new ArrayList<>();
 
     public Mascota() {
     }

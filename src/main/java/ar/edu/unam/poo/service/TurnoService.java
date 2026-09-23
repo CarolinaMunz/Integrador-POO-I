@@ -1,5 +1,10 @@
 package ar.edu.unam.poo.service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
 import ar.edu.unam.poo.exception.CupoLlenoException;
 import ar.edu.unam.poo.exception.EntidadNoEncontradaException;
 import ar.edu.unam.poo.exception.ReglaNegocioException;
@@ -20,10 +25,6 @@ import ar.edu.unam.poo.repository.MascotaRepository;
 import ar.edu.unam.poo.repository.ServicioRepository;
 import ar.edu.unam.poo.repository.TurnoRepository;
 import ar.edu.unam.poo.repository.VeterinarioRepository;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 
 public class TurnoService {
 
@@ -64,6 +65,9 @@ public class TurnoService {
         }
         if (fechaHora == null) {
             throw new ReglaNegocioException("Debe indicarse la fecha y hora del turno.");
+        }
+        if (fechaHora.toLocalDate().isBefore(LocalDate.now())) {
+            throw new ReglaNegocioException("No se puede agendar un turno para una fecha pasada.");
         }
         if (servicios == null || servicios.isEmpty()) {
             throw new ReglaNegocioException(

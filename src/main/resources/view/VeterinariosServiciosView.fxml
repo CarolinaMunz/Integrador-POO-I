@@ -23,6 +23,11 @@
                 <Button text="+ Nuevo Veterinario" styleClass="btn-primary" onAction="#handleNuevoVeterinario" />
             </HBox>
 
+            <HBox spacing="8.0" alignment="CENTER_RIGHT">
+                <Button text="Editar" styleClass="btn-secondary" onAction="#handleEditarVeterinario" />
+                <Button text="Baja Lógica" styleClass="btn-danger" onAction="#handleBajaVeterinario" />
+            </HBox>
+
             <TableView fx:id="tblVeterinarios" VBox.vgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="colVetMatricula" text="Matrícula" prefWidth="95.0" />
@@ -38,6 +43,11 @@
                 <Label text="Catálogo de Servicios Clínicos" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;" />
                 <Region HBox.hgrow="ALWAYS" />
                 <Button text="+ Nuevo Servicio" styleClass="btn-primary" onAction="#handleNuevoServicio" />
+            </HBox>
+
+            <HBox spacing="8.0" alignment="CENTER_RIGHT">
+                <Button text="Editar" styleClass="btn-secondary" onAction="#handleEditarServicio" />
+                <Button text="Baja Lógica" styleClass="btn-danger" onAction="#handleBajaServicio" />
             </HBox>
 
             <TableView fx:id="tblServicios" VBox.vgrow="ALWAYS">

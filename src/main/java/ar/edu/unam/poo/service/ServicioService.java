@@ -1,9 +1,11 @@
 package ar.edu.unam.poo.service;
 
-import ar.edu.unam.poo.model.Servicio;
-import ar.edu.unam.poo.repository.ServicioRepository;
+
 import java.util.List;
 import java.util.Optional;
+
+import ar.edu.unam.poo.model.Servicio;
+import ar.edu.unam.poo.repository.ServicioRepository;
 
 public class ServicioService {
 
@@ -26,10 +28,17 @@ public class ServicioService {
     }
 
     public List<Servicio> listarServicios() {
-        return servicioRepository.findAll();
+        return servicioRepository.findActivos();
     }
 
     public Optional<Servicio> buscarPorId(Long id) {
         return servicioRepository.findById(id);
+    }
+
+    public void darDeBajaServicio(Long id) {
+        Servicio servicio = servicioRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró el servicio con ID " + id));
+        servicio.setActivo(false);
+        servicioRepository.update(servicio);
     }
 }

@@ -60,22 +60,16 @@ public class BaseRepository {
     }
 
     public <T> Optional<T> findById(Class<T> clazz, Object id) {
-        EntityManager em = JpaUtil.getEntityManager();
-        try {
+        try (EntityManager em = JpaUtil.getEntityManager()) {
             T entity = em.find(clazz, id);
             return Optional.ofNullable(entity);
-        } finally {
-            em.close();
         }
     }
 
     public <T> List<T> findAll(Class<T> clazz) {
-        EntityManager em = JpaUtil.getEntityManager();
-        try {
+        try (EntityManager em = JpaUtil.getEntityManager()) {
             return em.createQuery("SELECT e FROM " + clazz.getSimpleName() + " e", clazz)
                     .getResultList();
-        } finally {
-            em.close();
         }
     }
 }

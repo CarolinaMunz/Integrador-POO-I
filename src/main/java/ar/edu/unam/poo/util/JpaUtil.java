@@ -1,5 +1,8 @@
 package ar.edu.unam.poo.util;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
@@ -10,6 +13,7 @@ import jakarta.persistence.Persistence;
 public class JpaUtil {
 
     private static final String PERSISTENCE_UNIT_NAME = "veterinariaPU";
+    private static final Logger LOGGER = Logger.getLogger(JpaUtil.class.getName());
     private static EntityManagerFactory emf;
 
     private JpaUtil() {
@@ -22,7 +26,7 @@ public class JpaUtil {
                 emf = Persistence.createEntityManagerFactory(PERSISTENCE_UNIT_NAME);
             } catch (Exception e) {
                 System.err.println("Error al inicializar EntityManagerFactory: " + e.getMessage());
-                e.printStackTrace();
+                LOGGER.log(Level.SEVERE, "Error al inicializar EntityManagerFactory", e);
                 throw new ExceptionInInitializerError(e);
             }
         }

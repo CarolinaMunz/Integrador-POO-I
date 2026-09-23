@@ -64,6 +64,7 @@
             </TableView>
 
             <HBox spacing="8.0" alignment="CENTER_RIGHT">
+                <Button text="Editar Mascota" styleClass="btn-secondary" onAction="#handleEditarMascota" />
                 <Button fx:id="btnHistorialMascota" text="🩺 Ver Historial" styleClass="btn-secondary" onAction="#handleVerHistorial" disable="true" />
                 <Button fx:id="btnBajaMascota" text="Baja Lógica" styleClass="btn-danger" onAction="#handleBajaMascota" disable="true" />
             </HBox>

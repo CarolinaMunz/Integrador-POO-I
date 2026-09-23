@@ -1,10 +1,11 @@
 package ar.edu.unam.poo.service;
 
+import java.util.List;
+import java.util.Optional;
+
 import ar.edu.unam.poo.exception.ReglaNegocioException;
 import ar.edu.unam.poo.model.Veterinario;
 import ar.edu.unam.poo.repository.VeterinarioRepository;
-import java.util.List;
-import java.util.Optional;
 
 public class VeterinarioService {
 
@@ -38,10 +39,17 @@ public class VeterinarioService {
     }
 
     public List<Veterinario> listarVeterinarios() {
-        return veterinarioRepository.findAll();
+        return veterinarioRepository.findActivos();
     }
 
     public Optional<Veterinario> buscarPorId(Long id) {
         return veterinarioRepository.findById(id);
+    }
+
+    public void darDeBajaVeterinario(Long id) {
+        Veterinario veterinario = veterinarioRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró el veterinario con ID " + id));
+        veterinario.setActivo(false);
+        veterinarioRepository.update(veterinario);
     }
 }
