@@ -13,6 +13,25 @@ public class HistorialMedicoRepository extends BaseRepository {
         return findById(HistorialMedico.class, id);
     }
 
+    public List<HistorialMedico> findAllConDetalles() {
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                    "SELECT DISTINCT h FROM HistorialMedico h " +
+                            "JOIN FETCH h.mascota m " +
+                            "LEFT JOIN FETCH m.cliente " +
+                            "JOIN FETCH h.turno t " +
+                            "JOIN FETCH t.veterinario v " +
+                            "LEFT JOIN FETCH t.detalles d " +
+                            "LEFT JOIN FETCH d.servicio s " +
+                            "ORDER BY h.fechaAtencion DESC",
+                    HistorialMedico.class)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
     public List<HistorialMedico> findByMascota(Long nroFicha) {
         EntityManager em = JpaUtil.getEntityManager();
         try {

@@ -2,8 +2,11 @@ package ar.edu.unam.poo.controller;
 
 import ar.edu.unam.poo.model.Mascota;
 import ar.edu.unam.poo.model.TipoVacuna;
+import ar.edu.unam.poo.model.Veterinario;
 import ar.edu.unam.poo.service.AlertaVacunacion;
+import ar.edu.unam.poo.service.AplicacionVacunaDTO;
 import ar.edu.unam.poo.service.VacunacionService;
+import ar.edu.unam.poo.util.JpaUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -14,6 +17,7 @@ import javafx.scene.layout.GridPane;
 
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -21,6 +25,33 @@ import java.util.stream.Collectors;
 
 public class VacunacionController implements Initializable {
 
+    // TAB 1: HISTORIAL DE VACUNAS APLICADAS
+    @FXML
+    private TextField txtBuscarAplicadas;
+    @FXML
+    private Label lblTotalAplicadas;
+    @FXML
+    private TableView<AplicacionVacunaDTO> tblAplicadas;
+    @FXML
+    private TableColumn<AplicacionVacunaDTO, String> colApliFecha;
+    @FXML
+    private TableColumn<AplicacionVacunaDTO, String> colApliMascota;
+    @FXML
+    private TableColumn<AplicacionVacunaDTO, String> colApliDueno;
+    @FXML
+    private TableColumn<AplicacionVacunaDTO, String> colApliContacto;
+    @FXML
+    private TableColumn<AplicacionVacunaDTO, String> colApliVacuna;
+    @FXML
+    private TableColumn<AplicacionVacunaDTO, String> colApliVeterinario;
+    @FXML
+    private TableColumn<AplicacionVacunaDTO, String> colApliVencimiento;
+    @FXML
+    private TableColumn<AplicacionVacunaDTO, Void> colApliEstado;
+    @FXML
+    private TableColumn<AplicacionVacunaDTO, String> colApliObs;
+
+    // TAB 2: ALERTAS DE VENCIMIENTO
     @FXML
     private RadioButton rbTodas;
     @FXML
@@ -55,6 +86,8 @@ public class VacunacionController implements Initializable {
     private final VacunacionService vacunacionService = new VacunacionService();
     private final DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    private List<AplicacionVacunaDTO> listaCompletaAplicadas = new ArrayList<>();
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         tgAlertas = new ToggleGroup();
@@ -62,15 +95,93 @@ public class VacunacionController implements Initializable {
         rbVencidas.setToggleGroup(tgAlertas);
         rbProximas.setToggleGroup(tgAlertas);
 
-        configurarTabla();
-        cargarAlertas();
+        configurarTablaAplicadas();
+        configurarTablaAlertas();
 
         tblAlertas.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, alerta) -> {
             btnAgendarTurno.setDisable(alerta == null);
         });
+
+        refrescarTodo();
     }
 
-    private void configurarTabla() {
+    private void configurarTablaAplicadas() {
+        colApliFecha.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().getFechaAplicacion() != null
+                        ? cell.getValue().getFechaAplicacion().format(dtf) : "-"));
+
+        colApliMascota.setCellValueFactory(cell -> {
+            Mascota m = cell.getValue().getMascota();
+            return new SimpleStringProperty(
+                    m != null ? m.getNombre() + " (" + m.getEspecie().getDescripcion() + ")" : "-");
+        });
+
+        colApliDueno.setCellValueFactory(cell -> {
+            Mascota m = cell.getValue().getMascota();
+            return new SimpleStringProperty(
+                    (m != null && m.getCliente() != null) ? m.getCliente().getNombreCompleto() : "-");
+        });
+
+        colApliContacto.setCellValueFactory(cell -> {
+            Mascota m = cell.getValue().getMascota();
+            return new SimpleStringProperty(
+                    (m != null && m.getCliente() != null && m.getCliente().getTelefono() != null)
+                            ? m.getCliente().getTelefono() : "-");
+        });
+
+        colApliVacuna.setCellValueFactory(cell -> {
+            AplicacionVacunaDTO a = cell.getValue();
+            String nombre = a.getNombreServicio() != null ? a.getNombreServicio() : "";
+            if (a.getTipoVacuna() != null) {
+                nombre = a.getTipoVacuna().getNombreComercial();
+            }
+            return new SimpleStringProperty(nombre);
+        });
+
+        colApliVeterinario.setCellValueFactory(cell -> {
+            Veterinario v = cell.getValue().getVeterinario();
+            return new SimpleStringProperty(v != null ? v.getNombreCompleto() : "-");
+        });
+
+        colApliVencimiento.setCellValueFactory(cell ->
+                new SimpleStringProperty(cell.getValue().getFechaVencimiento() != null
+                        ? cell.getValue().getFechaVencimiento().format(dtf) : "-"));
+
+        colApliEstado.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                    setGraphic(null);
+                } else {
+                    AplicacionVacunaDTO a = getTableRow().getItem();
+                    Label badge = new Label(a.getEstado());
+                    badge.getStyleClass().add("badge");
+                    if (a.isVencida()) {
+                        badge.getStyleClass().add("badge-alerta");
+                    } else if (a.isProximaAVencer()) {
+                        badge.getStyleClass().add("badge-atencion");
+                    } else {
+                        badge.getStyleClass().add("badge-confirmado");
+                    }
+                    setGraphic(badge);
+                }
+            }
+        });
+
+        colApliObs.setCellValueFactory(cell -> {
+            AplicacionVacunaDTO a = cell.getValue();
+            String obs = "";
+            if (a.getObservaciones() != null && !a.getObservaciones().isBlank()) {
+                obs = a.getObservaciones();
+            } else if (a.getDiagnostico() != null && !a.getDiagnostico().isBlank()) {
+                obs = a.getDiagnostico();
+            }
+            return new SimpleStringProperty(obs);
+        });
+    }
+
+    private void configurarTablaAlertas() {
         colVacMascota.setCellValueFactory(cell -> {
             Mascota m = cell.getValue().getMascota();
             return new SimpleStringProperty(
@@ -114,11 +225,56 @@ public class VacunacionController implements Initializable {
                         badge.getStyleClass().add("badge-alerta");
                     } else if (a.isProximaAVencer()) {
                         badge.getStyleClass().add("badge-atencion");
+                    } else {
+                        badge.getStyleClass().add("badge-confirmado");
                     }
                     setGraphic(badge);
                 }
             }
         });
+    }
+
+    public void refrescarTodo() {
+        try {
+            if (JpaUtil.getEntityManagerFactory().getCache() != null) {
+                JpaUtil.getEntityManagerFactory().getCache().evictAll();
+            }
+        } catch (Exception ignored) {
+        }
+        cargarAplicadas();
+        cargarAlertas();
+    }
+
+    public void cargarAplicadas() {
+        listaCompletaAplicadas = vacunacionService.listarTodasLasVacunasAplicadas();
+        aplicarFiltroBusquedaAplicadas();
+    }
+
+    private void aplicarFiltroBusquedaAplicadas() {
+        String query = txtBuscarAplicadas != null && txtBuscarAplicadas.getText() != null
+                ? txtBuscarAplicadas.getText().trim().toLowerCase() : "";
+
+        List<AplicacionVacunaDTO> filtradas;
+        if (query.isEmpty()) {
+            filtradas = listaCompletaAplicadas;
+        } else {
+            filtradas = listaCompletaAplicadas.stream().filter(a -> {
+                String masc = a.getMascota() != null ? a.getMascota().getNombre().toLowerCase() : "";
+                String dueno = (a.getMascota() != null && a.getMascota().getCliente() != null)
+                        ? a.getMascota().getCliente().getNombreCompleto().toLowerCase() : "";
+                String tel = (a.getMascota() != null && a.getMascota().getCliente() != null && a.getMascota().getCliente().getTelefono() != null)
+                        ? a.getMascota().getCliente().getTelefono().toLowerCase() : "";
+                String vac = (a.getTipoVacuna() != null ? a.getTipoVacuna().getNombreComercial().toLowerCase() : "") +
+                        " " + (a.getNombreServicio() != null ? a.getNombreServicio().toLowerCase() : "");
+                String vet = a.getVeterinario() != null ? a.getVeterinario().getNombreCompleto().toLowerCase() : "";
+
+                return masc.contains(query) || dueno.contains(query) || tel.contains(query) || vac.contains(query) || vet.contains(query);
+            }).toList();
+        }
+
+        tblAplicadas.setItems(FXCollections.observableArrayList(filtradas));
+        tblAplicadas.refresh();
+        lblTotalAplicadas.setText(filtradas.size() + " vacuna(s) registrada(s)");
     }
 
     public void cargarAlertas() {
@@ -134,7 +290,13 @@ public class VacunacionController implements Initializable {
         }
 
         tblAlertas.setItems(FXCollections.observableArrayList(filtradas));
-        lblTotalAlertas.setText(filtradas.size() + " alerta(s) de vacunación activa(s)");
+        tblAlertas.refresh();
+        lblTotalAlertas.setText(filtradas.size() + " alerta(s) de vacunación detectada(s)");
+    }
+
+    @FXML
+    public void handleBuscarAplicadas() {
+        aplicarFiltroBusquedaAplicadas();
     }
 
     @FXML
@@ -144,7 +306,7 @@ public class VacunacionController implements Initializable {
 
     @FXML
     public void handleRefrescar() {
-        cargarAlertas();
+        refrescarTodo();
     }
 
     @FXML
@@ -188,7 +350,7 @@ public class VacunacionController implements Initializable {
         res.ifPresent(tv -> {
             try {
                 vacunacionService.registrarTipoVacuna(tv);
-                cargarAlertas();
+                refrescarTodo();
                 mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Tipo de vacuna registrado exitosamente.");
             } catch (Exception e) {
                 mostrarAlerta(Alert.AlertType.ERROR, "Error", e.getMessage());

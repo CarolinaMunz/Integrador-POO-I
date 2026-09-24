@@ -212,6 +212,17 @@ public class TurnoService {
         return turnoRepository.findByFecha(fecha);
     }
 
+    public List<Turno> listarTodosLosTurnos() {
+        return turnoRepository.findAllConDetalles();
+    }
+
+    public List<Turno> listarTurnosPorRango(LocalDate desde, LocalDate hasta) {
+        if (desde == null || hasta == null) {
+            return listarTodosLosTurnos();
+        }
+        return turnoRepository.findByRango(desde, hasta);
+    }
+
     public Optional<Turno> buscarTurnoPorId(Long id) {
         return turnoRepository.findById(id);
     }

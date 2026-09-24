@@ -6,54 +6,112 @@
 
 <VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ar.edu.unam.poo.controller.TurnosController"
-      spacing="16.0">
+      spacing="14.0">
 
     <!-- Header -->
     <VBox styleClass="page-header">
         <Label text="Gestión de Turnos" styleClass="page-title" />
-        <Label text="Visualización diaria, programación, confirmación, atención y cancelación de turnos veterinarios." styleClass="page-description" />
+        <Label text="Calendario mensual interactivo, disponibilidad horaria por profesional y administración integral de turnos." styleClass="page-description" />
     </VBox>
 
-    <!-- Barra de Filtro y Nuevo Turno -->
-    <HBox spacing="14.0" alignment="CENTER_LEFT" styleClass="card">
-        <Label text="Fecha de Turnos:" style="-fx-font-weight: bold; -fx-text-fill: #334155;" />
-        <DatePicker fx:id="dpFechaTurnos" onAction="#handleCambioFecha" />
-        <Button text="Hoy" styleClass="btn-secondary" onAction="#handleHoy" />
-        <Button text="Refrescar" styleClass="btn-secondary" onAction="#handleRefrescar" />
+    <!-- Barra Superior de Navegación y Acciones Globales -->
+    <HBox spacing="10.0" alignment="CENTER_LEFT" styleClass="card">
+        <Button text="◀ Mes Anterior" styleClass="btn-secondary" onAction="#handleMesAnterior" />
+        <Label fx:id="lblMesAnio" text="Septiembre 2026" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #0f172a; -fx-padding: 0 8;" />
+        <Button text="Mes Siguiente ▶" styleClass="btn-secondary" onAction="#handleMesSiguiente" />
+        <Button text="📅 Hoy" styleClass="btn-secondary" onAction="#handleHoy" />
+        <Button text="📋 Ver Todos los Turnos" styleClass="btn-secondary" onAction="#handleVerTodos" />
+        <Button text="🔄 Refrescar" styleClass="btn-secondary" onAction="#handleRefrescar" />
 
         <Region HBox.hgrow="ALWAYS" />
 
         <Button text="+ Programar Nuevo Turno" styleClass="btn-primary" onAction="#handleNuevoTurno" />
     </HBox>
 
-    <!-- Tabla de Turnos del Día -->
-    <VBox spacing="12.0" styleClass="card" VBox.vgrow="ALWAYS">
-        <HBox alignment="CENTER_LEFT">
-            <Label fx:id="lblResumenFecha" text="Turnos para el día de hoy" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Label fx:id="lblCantidadTurnos" text="0 turnos" style="-fx-text-fill: #64748b; -fx-font-weight: bold;" />
-        </HBox>
+    <!-- Contenido Principal: SplitPane con Calendario a la Izquierda y Turnos/Disponibilidad a la Derecha -->
+    <SplitPane dividerPositions="0.38" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+        <!-- PANEL IZQUIERDO: CALENDARIO MENSUAL -->
+        <VBox spacing="10.0" styleClass="card">
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Calendario del Mes" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblResumenMes" text="0 turnos este mes" style="-fx-text-fill: #64748b; -fx-font-size: 12px; -fx-font-weight: bold;" />
+            </HBox>
 
-        <TableView fx:id="tblTurnos" VBox.vgrow="ALWAYS">
-            <columns>
-                <TableColumn fx:id="colTurnoHora" text="Hora" prefWidth="80.0" />
-                <TableColumn fx:id="colTurnoMascota" text="Mascota" prefWidth="150.0" />
-                <TableColumn fx:id="colTurnoCliente" text="Cliente / Dueño" prefWidth="160.0" />
-                <TableColumn fx:id="colTurnoVeterinario" text="Veterinario" prefWidth="170.0" />
-                <TableColumn fx:id="colTurnoServicios" text="Servicios Incluidos" prefWidth="210.0" />
-                <TableColumn fx:id="colTurnoDuracion" text="Duración" prefWidth="85.0" />
-                <TableColumn fx:id="colTurnoPrecio" text="Total ($)" prefWidth="100.0" />
-                <TableColumn fx:id="colTurnoEstado" text="Estado" prefWidth="110.0" />
-            </columns>
-        </TableView>
+            <!-- Grilla del Calendario -->
+            <GridPane fx:id="gridCalendario" hgap="4.0" vgap="4.0" VBox.vgrow="ALWAYS" alignment="CENTER">
+                <!-- Se llena dinámicamente en TurnosController -->
+            </GridPane>
 
-        <!-- Barra de Acciones sobre el Turno seleccionado -->
-        <HBox spacing="10.0" alignment="CENTER_RIGHT">
-            <Label text="Acciones:" style="-fx-font-weight: bold; -fx-text-fill: #64748b;" />
-            <Button fx:id="btnConfirmar" text="✓ Confirmar Turno" styleClass="btn-warning" onAction="#handleConfirmarTurno" disable="true" />
-            <Button fx:id="btnAtender" text="🩺 Atender Turno" styleClass="btn-success" onAction="#handleAtenderTurno" disable="true" />
-            <Button fx:id="btnCancelar" text="✕ Cancelar Turno" styleClass="btn-danger" onAction="#handleCancelarTurno" disable="true" />
-        </HBox>
-    </VBox>
+            <!-- Leyenda de colores -->
+            <HBox spacing="12.0" alignment="CENTER" style="-fx-padding: 6 0 0 0;">
+                <HBox spacing="4.0" alignment="CENTER">
+                    <Region style="-fx-background-color: #3b82f6; -fx-pref-width: 10; -fx-pref-height: 10; -fx-background-radius: 2;" />
+                    <Label text="Con Turnos" style="-fx-font-size: 11px; -fx-text-fill: #475569;" />
+                </HBox>
+                <HBox spacing="4.0" alignment="CENTER">
+                    <Region style="-fx-background-color: #0284c7; -fx-border-color: #0284c7; -fx-pref-width: 10; -fx-pref-height: 10; -fx-background-radius: 2;" />
+                    <Label text="Seleccionado" style="-fx-font-size: 11px; -fx-text-fill: #475569;" />
+                </HBox>
+                <HBox spacing="4.0" alignment="CENTER">
+                    <Region style="-fx-background-color: transparent; -fx-border-color: #0d9488; -fx-border-width: 1.5; -fx-pref-width: 10; -fx-pref-height: 10; -fx-background-radius: 2;" />
+                    <Label text="Hoy" style="-fx-font-size: 11px; -fx-text-fill: #475569;" />
+                </HBox>
+            </HBox>
+        </VBox>
+
+        <!-- PANEL DERECHO: VISTAS DE TURNOS Y DISPONIBILIDAD HORARIA -->
+        <VBox spacing="10.0" styleClass="card">
+            <!-- Header de la fecha seleccionada -->
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <Label fx:id="lblResumenFecha" text="Turnos para el día de hoy" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblCantidadTurnos" text="0 turnos" style="-fx-text-fill: #0d9488; -fx-font-weight: bold; -fx-font-size: 13px;" />
+            </HBox>
+
+            <TabPane fx:id="tabPaneTurnos" VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+                <!-- TAB 1: LISTADO EN TABLA -->
+                <Tab text="📋 Lista de Turnos">
+                    <VBox spacing="10.0" style="-fx-padding: 10 0 0 0;" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="tblTurnos" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colTurnoHora" text="Fecha / Hora" prefWidth="120.0" />
+                                <TableColumn fx:id="colTurnoMascota" text="Mascota" prefWidth="130.0" />
+                                <TableColumn fx:id="colTurnoCliente" text="Cliente / Dueño" prefWidth="140.0" />
+                                <TableColumn fx:id="colTurnoVeterinario" text="Veterinario" prefWidth="140.0" />
+                                <TableColumn fx:id="colTurnoServicios" text="Servicios Incluidos" prefWidth="180.0" />
+                                <TableColumn fx:id="colTurnoDuracion" text="Duración" prefWidth="75.0" />
+                                <TableColumn fx:id="colTurnoPrecio" text="Total ($)" prefWidth="85.0" />
+                                <TableColumn fx:id="colTurnoEstado" text="Estado" prefWidth="95.0" />
+                            </columns>
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                            </columnResizePolicy>
+                        </TableView>
+
+                        <!-- Acciones sobre turno seleccionado -->
+                        <HBox spacing="8.0" alignment="CENTER_RIGHT">
+                            <Label text="Acciones:" style="-fx-font-weight: bold; -fx-text-fill: #64748b;" />
+                            <Button fx:id="btnConfirmar" text="✓ Confirmar Turno" styleClass="btn-warning" onAction="#handleConfirmarTurno" disable="true" />
+                            <Button fx:id="btnAtender" text="🩺 Atender Turno" styleClass="btn-success" onAction="#handleAtenderTurno" disable="true" />
+                            <Button fx:id="btnCancelar" text="✕ Cancelar Turno" styleClass="btn-danger" onAction="#handleCancelarTurno" disable="true" />
+                        </HBox>
+                    </VBox>
+                </Tab>
+
+                <!-- TAB 2: DISPONIBILIDAD HORARIA -->
+                <Tab text="⏰ Disponibilidad Horaria">
+                    <VBox spacing="8.0" style="-fx-padding: 10 0 0 0;" VBox.vgrow="ALWAYS">
+                        <Label text="Consulta la ocupación y disponibilidad horaria (de 08:00 a 19:30). Puede agendar un turno haciendo clic en cualquier horario libre." style="-fx-font-size: 12px; -fx-text-fill: #64748b;" />
+                        <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+                            <VBox fx:id="vboxHorarios" spacing="8.0" style="-fx-padding: 4 8 4 4;">
+                                <!-- Se llena dinámicamente con los slots de cada hora -->
+                            </VBox>
+                        </ScrollPane>
+                    </VBox>
+                </Tab>
+            </TabPane>
+        </VBox>
+    </SplitPane>
 
 </VBox>

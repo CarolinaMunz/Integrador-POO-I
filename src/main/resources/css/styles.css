@@ -256,3 +256,78 @@
     -fx-border-color: #0d9488;
     -fx-border-width: 1.5px;
 }
+
+/* --- CALENDARIO Y AGENDA HORARIA --- */
+.calendar-day-header {
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-text-fill: #475569;
+    -fx-alignment: center;
+    -fx-padding: 4px 0;
+}
+
+.calendar-day-btn {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-alignment: center;
+    -fx-padding: 6px 4px;
+    -fx-cursor: hand;
+}
+
+.calendar-day-btn:hover {
+    -fx-background-color: #f0fdfa;
+    -fx-border-color: #0d9488;
+}
+
+.calendar-day-btn.has-turnos {
+    -fx-background-color: #eff6ff;
+    -fx-border-color: #93c5fd;
+    -fx-border-width: 1.5px;
+}
+
+.calendar-day-btn.has-turnos:hover {
+    -fx-background-color: #dbeafe;
+    -fx-border-color: #2563eb;
+}
+
+.calendar-day-btn.selected {
+    -fx-background-color: #e0f2fe;
+    -fx-border-color: #0284c7;
+    -fx-border-width: 2px;
+}
+
+.calendar-day-btn.today {
+    -fx-border-color: #0d9488;
+    -fx-border-width: 1.5px;
+}
+
+.slot-card {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px 14px;
+}
+
+.slot-card-occupied {
+    -fx-background-color: #f8fafc;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px 14px;
+}
+
+.slot-card-available {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 8px 14px;
+}
+
+.slot-card-available:hover {
+    -fx-background-color: #f0fdfa;
+    -fx-border-color: #99f6e4;
+}
