@@ -42,6 +42,8 @@ public class ClientesController implements Initializable {
     private TableColumn<Cliente, String> colCliNombre;
     @FXML
     private TableColumn<Cliente, String> colCliTelefono;
+    @FXML
+    private TableColumn<Cliente, String> colCliEmail;
 
     @FXML
     private Label lblMascotasTitulo;
@@ -91,6 +93,9 @@ public class ClientesController implements Initializable {
         colCliDni.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getDni()));
         colCliNombre.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getNombreCompleto()));
         colCliTelefono.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTelefono()));
+        if (colCliEmail != null) {
+            colCliEmail.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getEmail()));
+        }
 
         colMasFicha
                 .setCellValueFactory(cell -> new SimpleStringProperty(String.valueOf(cell.getValue().getNroFicha())));

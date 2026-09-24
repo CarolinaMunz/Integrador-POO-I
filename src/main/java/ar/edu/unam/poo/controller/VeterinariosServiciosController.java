@@ -47,6 +47,12 @@ public class VeterinariosServiciosController implements Initializable {
     @FXML
     private TableColumn<Veterinario, String> colVetNombre;
     @FXML
+    private TableColumn<Veterinario, String> colVetDni;
+    @FXML
+    private TableColumn<Veterinario, String> colVetTelefono;
+    @FXML
+    private TableColumn<Veterinario, String> colVetEmail;
+    @FXML
     private TableColumn<Veterinario, String> colVetEspecialidades;
 
     @FXML
@@ -73,6 +79,15 @@ public class VeterinariosServiciosController implements Initializable {
     private void configurarTablas() {
         colVetMatricula.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getMatricula()));
         colVetNombre.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getNombreCompleto()));
+        if (colVetDni != null) {
+            colVetDni.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getDni()));
+        }
+        if (colVetTelefono != null) {
+            colVetTelefono.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getTelefono()));
+        }
+        if (colVetEmail != null) {
+            colVetEmail.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getEmail()));
+        }
         colVetEspecialidades.setCellValueFactory(cell -> {
             String esp = cell.getValue().getEspecialidades().stream()
                     .map(Especialidad::getDescripcion)
