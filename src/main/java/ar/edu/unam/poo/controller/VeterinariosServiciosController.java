@@ -31,6 +31,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -54,6 +55,8 @@ public class VeterinariosServiciosController implements Initializable {
     private TableColumn<Veterinario, String> colVetEmail;
     @FXML
     private TableColumn<Veterinario, String> colVetEspecialidades;
+    @FXML
+    private TableColumn<Veterinario, String> colVetServicios;
 
     @FXML
     private TableView<Servicio> tblServicios;
@@ -94,6 +97,14 @@ public class VeterinariosServiciosController implements Initializable {
                     .collect(Collectors.joining(", "));
             return new SimpleStringProperty(esp.isEmpty() ? "General" : esp);
         });
+        if (colVetServicios != null) {
+            colVetServicios.setCellValueFactory(cell -> {
+                String servs = cell.getValue().getServicios().stream()
+                        .map(Servicio::getNombre)
+                        .collect(Collectors.joining(", "));
+                return new SimpleStringProperty(servs.isEmpty() ? "Ninguno asignado" : servs);
+            });
+        }
 
         colSerNombre.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getNombre()));
         colSerPrecio.setCellValueFactory(cell -> new SimpleStringProperty("$" + cell.getValue().getPrecio()));
@@ -145,7 +156,7 @@ public class VeterinariosServiciosController implements Initializable {
         GridPane grid = new GridPane();
         grid.setHgap(10);
         grid.setVgap(10);
-        grid.setPadding(new Insets(20, 100, 10, 10));
+        grid.setPadding(new Insets(20, 30, 10, 10));
 
         TextField txtNombre = new TextField(veterinarioAEditar != null ? veterinarioAEditar.getNombre() : "");
         TextField txtApellido = new TextField(veterinarioAEditar != null ? veterinarioAEditar.getApellido() : "");
@@ -155,12 +166,28 @@ public class VeterinariosServiciosController implements Initializable {
         TextField txtMatricula = new TextField(veterinarioAEditar != null ? veterinarioAEditar.getMatricula() : "");
 
         VBox boxEspecialidades = new VBox(4);
-        List<CheckBox> checkBoxes = new ArrayList<>();
+        List<CheckBox> checkBoxesEsp = new ArrayList<>();
         for (Especialidad e : Especialidad.values()) {
             CheckBox cb = new CheckBox(e.getDescripcion());
             cb.setUserData(e);
-            checkBoxes.add(cb);
+            if (veterinarioAEditar != null && veterinarioAEditar.getEspecialidades().contains(e)) {
+                cb.setSelected(true);
+            }
+            checkBoxesEsp.add(cb);
             boxEspecialidades.getChildren().add(cb);
+        }
+
+        VBox boxServicios = new VBox(4);
+        List<CheckBox> checkBoxesServ = new ArrayList<>();
+        List<Servicio> todosLosServicios = servicioService.listarServicios();
+        for (Servicio s : todosLosServicios) {
+            CheckBox cb = new CheckBox(s.getNombre() + " ($" + s.getPrecio() + ")");
+            cb.setUserData(s);
+            if (veterinarioAEditar != null && veterinarioAEditar.brindaServicio(s)) {
+                cb.setSelected(true);
+            }
+            checkBoxesServ.add(cb);
+            boxServicios.getChildren().add(cb);
         }
 
         grid.add(new Label("Nombre:"), 0, 0);
@@ -177,6 +204,8 @@ public class VeterinariosServiciosController implements Initializable {
         grid.add(txtEmail, 1, 5);
         grid.add(new Label("Especialidades:"), 0, 6);
         grid.add(boxEspecialidades, 1, 6);
+        grid.add(new Label("Servicios que Brinda:"), 0, 7);
+        grid.add(new ScrollPane(boxServicios), 1, 7);
 
         dialog.getDialogPane().setContent(grid);
 
@@ -189,12 +218,24 @@ public class VeterinariosServiciosController implements Initializable {
                 v.setTelefono(txtTelefono.getText().trim());
                 v.setEmail(txtEmail.getText().trim());
                 v.setMatricula(txtMatricula.getText().trim());
-                v.getEspecialidades().forEach(v::removerEspecialidad);
-                for (CheckBox chk : checkBoxes) {
+                
+                // Actualizar especialidades
+                List<Especialidad> espActuales = new ArrayList<>(v.getEspecialidades());
+                espActuales.forEach(v::removerEspecialidad);
+                for (CheckBox chk : checkBoxesEsp) {
                     if (chk.isSelected()) {
                         v.agregarEspecialidad((Especialidad) chk.getUserData());
                     }
                 }
+
+                // Actualizar servicios que brinda
+                v.limpiarServicios();
+                for (CheckBox chk : checkBoxesServ) {
+                    if (chk.isSelected()) {
+                        v.agregarServicio((Servicio) chk.getUserData());
+                    }
+                }
+
                 return v;
             }
             return null;

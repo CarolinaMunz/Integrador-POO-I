@@ -303,13 +303,17 @@ public class TurnosController implements Initializable {
         List<Mascota> mascotas = clienteService.listarMascotasActivas();
         ComboBox<Mascota> cbMascota = new ComboBox<>(FXCollections.observableArrayList(mascotas));
         cbMascota.setPromptText("Seleccione mascota...");
-        cbMascota.setPrefWidth(300);
+        cbMascota.setPrefWidth(320);
 
         // Veterinarios
-        List<Veterinario> veterinarios = veterinarioService.listarVeterinarios();
-        ComboBox<Veterinario> cbVet = new ComboBox<>(FXCollections.observableArrayList(veterinarios));
+        List<Veterinario> todosVeterinarios = veterinarioService.listarVeterinarios();
+        ComboBox<Veterinario> cbVet = new ComboBox<>(FXCollections.observableArrayList(todosVeterinarios));
         cbVet.setPromptText("Seleccione veterinario...");
-        cbVet.setPrefWidth(300);
+        cbVet.setPrefWidth(320);
+
+        Label lblInfoVet = new Label("Seleccione servicios para ver veterinarios habilitados.");
+        lblInfoVet.setStyle("-fx-font-size: 11px; -fx-text-fill: #64748b;");
+        VBox boxVetWrapper = new VBox(4, cbVet, lblInfoVet);
 
         // Fecha y Hora
         DatePicker dpFecha = new DatePicker(LocalDate.now());
@@ -327,37 +331,67 @@ public class TurnosController implements Initializable {
         Label lblTotalesEstimados = new Label("Duración estimada: 0 min | Total: $0.00");
         lblTotalesEstimados.setStyle("-fx-font-weight: bold; -fx-text-fill: #0d9488;");
 
+        Runnable actualizarFiltroVeterinarios = () -> {
+            int dur = 0;
+            BigDecimal precio = BigDecimal.ZERO;
+            List<Servicio> seleccionados = new ArrayList<>();
+            for (CheckBox chk : checkBoxes) {
+                if (chk.isSelected()) {
+                    Servicio serv = (Servicio) chk.getUserData();
+                    seleccionados.add(serv);
+                    dur += serv.getDuracion();
+                    precio = precio.add(serv.getPrecio());
+                }
+            }
+            lblTotalesEstimados.setText("Duración estimada: " + dur + " min | Total: $" + precio);
+
+            List<Veterinario> habilitados = todosVeterinarios.stream()
+                    .filter(v -> v.brindaTodosLosServicios(seleccionados))
+                    .toList();
+
+            Veterinario actual = cbVet.getValue();
+            cbVet.setItems(FXCollections.observableArrayList(habilitados));
+
+            if (actual != null && habilitados.contains(actual)) {
+                cbVet.setValue(actual);
+            } else {
+                cbVet.setValue(null);
+            }
+
+            if (seleccionados.isEmpty()) {
+                lblInfoVet.setText("Mostrando todos los veterinarios activos.");
+                lblInfoVet.setStyle("-fx-font-size: 11px; -fx-text-fill: #64748b;");
+            } else if (habilitados.isEmpty()) {
+                lblInfoVet.setText("⚠️ Ningún profesional brinda la combinación de servicios seleccionada.");
+                lblInfoVet.setStyle("-fx-font-size: 11px; -fx-text-fill: #ef4444; -fx-font-weight: bold;");
+            } else {
+                lblInfoVet.setText("Veterinarios habilitados para estos servicios: " + habilitados.size());
+                lblInfoVet.setStyle("-fx-font-size: 11px; -fx-text-fill: #0d9488;");
+            }
+        };
+
         for (Servicio s : todosServicios) {
             CheckBox cb = new CheckBox(s.getNombre() + " ($" + s.getPrecio() + ", " + s.getDuracion() + " min)");
             cb.setUserData(s);
-            cb.setOnAction(e -> {
-                int dur = 0;
-                BigDecimal precio = BigDecimal.ZERO;
-                for (CheckBox chk : checkBoxes) {
-                    if (chk.isSelected()) {
-                        Servicio serv = (Servicio) chk.getUserData();
-                        dur += serv.getDuracion();
-                        precio = precio.add(serv.getPrecio());
-                    }
-                }
-                lblTotalesEstimados.setText("Duración estimada: " + dur + " min | Total: $" + precio);
-            });
+            cb.setOnAction(e -> actualizarFiltroVeterinarios.run());
             checkBoxes.add(cb);
             boxServicios.getChildren().add(cb);
         }
 
+        actualizarFiltroVeterinarios.run();
+
         grid.add(new Label("Mascota:"), 0, 0);
         grid.add(cbMascota, 1, 0);
-        grid.add(new Label("Veterinario:"), 0, 1);
-        grid.add(cbVet, 1, 1);
-        grid.add(new Label("Fecha:"), 0, 2);
-        grid.add(dpFecha, 1, 2);
-        grid.add(new Label("Hora:"), 0, 3);
-        grid.add(cbHora, 1, 3);
-        grid.add(new Label("Servicios:"), 0, 4);
-        grid.add(new ScrollPane(boxServicios), 1, 4);
-        grid.add(new Label("Resumen:"), 0, 5);
-        grid.add(lblTotalesEstimados, 1, 5);
+        grid.add(new Label("Servicios Requeridos:"), 0, 1);
+        grid.add(new ScrollPane(boxServicios), 1, 1);
+        grid.add(new Label("Resumen Servicios:"), 0, 2);
+        grid.add(lblTotalesEstimados, 1, 2);
+        grid.add(new Label("Veterinario Habilitado:"), 0, 3);
+        grid.add(boxVetWrapper, 1, 3);
+        grid.add(new Label("Fecha:"), 0, 4);
+        grid.add(dpFecha, 1, 4);
+        grid.add(new Label("Hora:"), 0, 5);
+        grid.add(cbHora, 1, 5);
 
         dialog.getDialogPane().setContent(grid);
 
@@ -369,19 +403,27 @@ public class TurnosController implements Initializable {
                     LocalDate f = dpFecha.getValue();
                     String h = cbHora.getValue();
 
-                    if (masc == null || vet == null || f == null || h == null) {
-                        throw new ReglaNegocioException("Debe completar todos los campos del formulario.");
-                    }
-
-                    String[] partes = h.split(":");
-                    LocalDateTime fechaHora = f.atTime(Integer.parseInt(partes[0]), Integer.parseInt(partes[1]));
-
                     List<Servicio> seleccionados = new ArrayList<>();
                     for (CheckBox chk : checkBoxes) {
                         if (chk.isSelected()) {
                             seleccionados.add((Servicio) chk.getUserData());
                         }
                     }
+
+                    if (masc == null || f == null || h == null) {
+                        throw new ReglaNegocioException("Debe completar los datos de mascota, fecha y hora.");
+                    }
+
+                    if (seleccionados.isEmpty()) {
+                        throw new ReglaNegocioException("Debe seleccionar al menos un servicio para agendar el turno.");
+                    }
+
+                    if (vet == null) {
+                        throw new ReglaNegocioException("Debe seleccionar un profesional habilitado para los servicios elegidos.");
+                    }
+
+                    String[] partes = h.split(":");
+                    LocalDateTime fechaHora = f.atTime(Integer.parseInt(partes[0]), Integer.parseInt(partes[1]));
 
                     turnoService.agendarTurno(masc.getNroFicha(), vet.getId(), fechaHora, seleccionados);
                     return true;

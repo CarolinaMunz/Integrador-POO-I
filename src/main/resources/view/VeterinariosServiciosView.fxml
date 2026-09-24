@@ -27,12 +27,13 @@
 
             <TableView fx:id="tblVeterinarios" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="colVetMatricula" text="Matrícula" prefWidth="110.0" />
-                    <TableColumn fx:id="colVetNombre" text="Nombre y Apellido" prefWidth="200.0" />
-                    <TableColumn fx:id="colVetDni" text="DNI" prefWidth="110.0" />
-                    <TableColumn fx:id="colVetTelefono" text="Teléfono" prefWidth="140.0" />
-                    <TableColumn fx:id="colVetEmail" text="Email" prefWidth="200.0" />
-                    <TableColumn fx:id="colVetEspecialidades" text="Especialidades" prefWidth="220.0" />
+                    <TableColumn fx:id="colVetMatricula" text="Matrícula" prefWidth="100.0" />
+                    <TableColumn fx:id="colVetNombre" text="Nombre y Apellido" prefWidth="180.0" />
+                    <TableColumn fx:id="colVetDni" text="DNI" prefWidth="100.0" />
+                    <TableColumn fx:id="colVetTelefono" text="Teléfono" prefWidth="120.0" />
+                    <TableColumn fx:id="colVetEmail" text="Email" prefWidth="180.0" />
+                    <TableColumn fx:id="colVetEspecialidades" text="Especialidades" prefWidth="160.0" />
+                    <TableColumn fx:id="colVetServicios" text="Servicios Habilitados" prefWidth="220.0" />
                 </columns>
                 <columnResizePolicy>
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

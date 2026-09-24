@@ -206,11 +206,13 @@ public class TurnoTest {
         Cliente clientePersistido = clienteService.registrarCliente(cliente);
         Mascota mascotaPersistida = clienteService.registrarMascota(clientePersistido.getId(), mascota);
 
-        VeterinarioService veterinarioService = new VeterinarioService();
-        Veterinario veterinarioPersistido = veterinarioService.registrarVeterinario(veterinario);
-
         ServicioService servicioService = new ServicioService();
         Servicio servicioPersistido = servicioService.registrarServicio(consulta);
+
+        VeterinarioService veterinarioService = new VeterinarioService();
+        veterinario.limpiarServicios();
+        veterinario.agregarServicio(servicioPersistido);
+        Veterinario veterinarioPersistido = veterinarioService.registrarVeterinario(veterinario);
 
         TurnoService turnoService = new TurnoService();
         LocalDateTime fechaPasada = LocalDateTime.now().minusDays(1).withHour(10).withMinute(0);
@@ -222,6 +224,65 @@ public class TurnoTest {
                         veterinarioPersistido.getId(),
                         fechaPasada,
                         List.of(servicioPersistido)));
+    }
+
+    @Test
+    @DisplayName("Rechaza agendar turno si el veterinario no está habilitado para el servicio")
+    public void testRechazaTurnoSiVeterinarioNoBrindaElServicio() {
+        ClienteService clienteService = new ClienteService();
+        Cliente clientePersistido = clienteService.registrarCliente(cliente);
+        Mascota mascotaPersistida = clienteService.registrarMascota(clientePersistido.getId(), mascota);
+
+        ServicioService servicioService = new ServicioService();
+        Servicio servConsulta = servicioService.registrarServicio(consulta);
+        Servicio servPeluqueria = servicioService.registrarServicio(peluqueria);
+
+        VeterinarioService veterinarioService = new VeterinarioService();
+        veterinario.limpiarServicios();
+        veterinario.agregarServicio(servConsulta); // Solo habilitado para consulta, no peluquería
+        Veterinario veterinarioPersistido = veterinarioService.registrarVeterinario(veterinario);
+
+        TurnoService turnoService = new TurnoService();
+        LocalDateTime fechaFutura = LocalDateTime.now().plusDays(2).withHour(10).withMinute(0);
+
+        // Intentar agendar peluquería debe fallar
+        assertThrows(
+                ReglaNegocioException.class,
+                () -> turnoService.agendarTurno(
+                        mascotaPersistida.getNroFicha(),
+                        veterinarioPersistido.getId(),
+                        fechaFutura,
+                        List.of(servPeluqueria)));
+    }
+
+    @Test
+    @DisplayName("Permite agendar turno si el veterinario brinda todos los servicios requeridos")
+    public void testPermiteTurnoSiVeterinarioBrindaTodosLosServicios() {
+        ClienteService clienteService = new ClienteService();
+        Cliente clientePersistido = clienteService.registrarCliente(cliente);
+        Mascota mascotaPersistida = clienteService.registrarMascota(clientePersistido.getId(), mascota);
+
+        ServicioService servicioService = new ServicioService();
+        Servicio servConsulta = servicioService.registrarServicio(consulta);
+        Servicio servPeluqueria = servicioService.registrarServicio(peluqueria);
+
+        VeterinarioService veterinarioService = new VeterinarioService();
+        veterinario.limpiarServicios();
+        veterinario.agregarServicio(servConsulta);
+        veterinario.agregarServicio(servPeluqueria);
+        Veterinario veterinarioPersistido = veterinarioService.registrarVeterinario(veterinario);
+
+        TurnoService turnoService = new TurnoService();
+        LocalDateTime fechaFutura = LocalDateTime.now().plusDays(2).withHour(14).withMinute(0);
+
+        Turno turno = turnoService.agendarTurno(
+                mascotaPersistida.getNroFicha(),
+                veterinarioPersistido.getId(),
+                fechaFutura,
+                List.of(servConsulta, servPeluqueria));
+
+        assertEquals(2, turno.getDetalles().size());
+        assertEquals(veterinarioPersistido.getId(), turno.getVeterinario().getId());
     }
 
     @Test

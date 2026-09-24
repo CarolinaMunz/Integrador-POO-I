@@ -42,6 +42,16 @@ public class VeterinarioService {
         return veterinarioRepository.findActivos();
     }
 
+    public List<Veterinario> listarVeterinariosPorServicios(List<ar.edu.unam.poo.model.Servicio> servicios) {
+        List<Veterinario> todos = listarVeterinarios();
+        if (servicios == null || servicios.isEmpty()) {
+            return todos;
+        }
+        return todos.stream()
+                .filter(v -> v.brindaTodosLosServicios(servicios))
+                .toList();
+    }
+
     public Optional<Veterinario> buscarPorId(Long id) {
         return veterinarioRepository.findById(id);
     }

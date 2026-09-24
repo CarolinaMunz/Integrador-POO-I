@@ -38,6 +38,12 @@ public class Veterinario extends Persona {
     @Column(name = "especialidad", length = 40)
     private Set<Especialidad> especialidades = new HashSet<>();
 
+    @jakarta.persistence.ManyToMany(fetch = FetchType.EAGER)
+    @jakarta.persistence.JoinTable(name = "veterinario_servicios",
+            joinColumns = @JoinColumn(name = "veterinario_id"),
+            inverseJoinColumns = @JoinColumn(name = "servicio_id"))
+    private Set<Servicio> servicios = new HashSet<>();
+
     @OneToMany(mappedBy = "veterinario", fetch = FetchType.LAZY)
     private List<Turno> turnos = new ArrayList<>();
 
@@ -78,6 +84,46 @@ public class Veterinario extends Persona {
 
     public void removerEspecialidad(Especialidad especialidad) {
         this.especialidades.remove(especialidad);
+    }
+
+    public Set<Servicio> getServicios() {
+        return Collections.unmodifiableSet(servicios);
+    }
+
+    public void agregarServicio(Servicio servicio) {
+        if (servicio != null) {
+            this.servicios.add(servicio);
+        }
+    }
+
+    public void removerServicio(Servicio servicio) {
+        if (servicio != null) {
+            this.servicios.remove(servicio);
+        }
+    }
+
+    public void limpiarServicios() {
+        this.servicios.clear();
+    }
+
+    public boolean brindaServicio(Servicio servicio) {
+        if (servicio == null) {
+            return false;
+        }
+        return this.servicios.stream()
+                .anyMatch(s -> s.getId() != null && s.getId().equals(servicio.getId()));
+    }
+
+    public boolean brindaTodosLosServicios(java.util.Collection<Servicio> serviciosRequeridos) {
+        if (serviciosRequeridos == null || serviciosRequeridos.isEmpty()) {
+            return true;
+        }
+        for (Servicio requerido : serviciosRequeridos) {
+            if (!brindaServicio(requerido)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public List<Turno> getTurnos() {

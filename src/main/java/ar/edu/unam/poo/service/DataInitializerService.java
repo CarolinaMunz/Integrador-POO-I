@@ -40,24 +40,7 @@ public class DataInitializerService {
 
         System.out.println("Cargando datos iniciales de demostración...");
 
-        // 1. Veterinarios
-        Veterinario v1 = new Veterinario("Carlos", "Gómez", "28345678", "3764-123456", "cgomez@vet.com", "MP-1045");
-        v1.agregarEspecialidad(Especialidad.MEDICINA_INTERNA);
-        v1.agregarEspecialidad(Especialidad.CIRUGIA);
-        vetRepo.save(v1);
-
-        Veterinario v2 = new Veterinario("Mariana", "Fernández", "32987654", "3764-654321", "mfernandez@vet.com",
-                "MP-2089");
-        v2.agregarEspecialidad(Especialidad.MEDICINA_INTERNA);
-        v2.agregarEspecialidad(Especialidad.PELUQUERIA);
-        vetRepo.save(v2);
-
-        Veterinario v3 = new Veterinario("Roberto", "Silva", "25678912", "3764-789012", "rsilva@vet.com", "MP-0912");
-        v3.agregarEspecialidad(Especialidad.MEDICINA_ANIMALES_DE_GRANJA);
-        v3.agregarEspecialidad(Especialidad.CIRUGIA);
-        vetRepo.save(v3);
-
-        // 2. Tipos de Vacuna
+        // 1. Tipos de Vacuna
         TipoVacuna tvAntirrabica = new TipoVacuna("Rabisin / Antirrábica", "Rabia", 12);
         servRepo.save(tvAntirrabica);
 
@@ -69,7 +52,7 @@ public class DataInitializerService {
                 "Rinotraqueítis, Calicivirus, Panleucopenia", 12);
         servRepo.save(tvTripleFelina);
 
-        // 3. Catálogo de Servicios
+        // 2. Catálogo de Servicios
         Consulta consultaGeneral = new Consulta("Consulta Médica General", new BigDecimal("15000.00"), 30);
         servRepo.save(consultaGeneral);
 
@@ -87,6 +70,32 @@ public class DataInitializerService {
 
         Guarderia guarderiaDia = new Guarderia("Guardería de Día", new BigDecimal("14000.00"), 240, 10);
         servRepo.save(guarderiaDia);
+
+        // 3. Veterinarios y sus Servicios Asociados
+        Veterinario v1 = new Veterinario("Carlos", "Gómez", "28345678", "3764-123456", "cgomez@vet.com", "MP-1045");
+        v1.agregarEspecialidad(Especialidad.MEDICINA_INTERNA);
+        v1.agregarEspecialidad(Especialidad.CIRUGIA);
+        v1.agregarServicio(consultaGeneral);
+        v1.agregarServicio(vacAntirrabica);
+        v1.agregarServicio(vacSextuple);
+        vetRepo.save(v1);
+
+        Veterinario v2 = new Veterinario("Mariana", "Fernández", "32987654", "3764-654321", "mfernandez@vet.com",
+                "MP-2089");
+        v2.agregarEspecialidad(Especialidad.MEDICINA_INTERNA);
+        v2.agregarEspecialidad(Especialidad.PELUQUERIA);
+        v2.agregarServicio(consultaGeneral);
+        v2.agregarServicio(vacAntirrabica);
+        v2.agregarServicio(vacSextuple);
+        v2.agregarServicio(peluCanina);
+        v2.agregarServicio(guarderiaDia);
+        vetRepo.save(v2);
+
+        Veterinario v3 = new Veterinario("Roberto", "Silva", "25678912", "3764-789012", "rsilva@vet.com", "MP-0912");
+        v3.agregarEspecialidad(Especialidad.MEDICINA_ANIMALES_DE_GRANJA);
+        v3.agregarEspecialidad(Especialidad.CIRUGIA);
+        v3.agregarServicio(consultaGeneral);
+        vetRepo.save(v3);
 
         // 4. Clientes y Mascotas
         Cliente c1 = new Cliente("Carolina", "Münz", "40123456", "3764-112233", "carolina@mail.com");
