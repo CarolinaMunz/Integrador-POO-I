@@ -102,6 +102,16 @@ public class VacunacionController implements Initializable {
             btnAgendarTurno.setDisable(alerta == null);
         });
 
+        tblAlertas.setRowFactory(tv -> {
+            TableRow<AlertaVacunacion> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && (!row.isEmpty())) {
+                    handleAgendarTurno();
+                }
+            });
+            return row;
+        });
+
         refrescarTodo();
     }
 
@@ -362,7 +372,7 @@ public class VacunacionController implements Initializable {
     public void handleAgendarTurno() {
         AlertaVacunacion alerta = tblAlertas.getSelectionModel().getSelectedItem();
         if (alerta != null && MainController.getInstance() != null) {
-            MainController.getInstance().mostrarTurnos();
+            MainController.getInstance().mostrarTurnosYProgramarParaMascota(alerta.getMascota(), alerta.getTipoVacuna());
         }
     }
 

@@ -1,6 +1,8 @@
 package ar.edu.unam.poo.controller;
 
 import ar.edu.unam.poo.model.Mascota;
+import ar.edu.unam.poo.model.TipoVacuna;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -47,6 +49,13 @@ public class MainController implements Initializable {
     @FXML
     public void mostrarTurnos() {
         cargarVista("/view/TurnosView.fxml", btnTurnos);
+    }
+
+    public void mostrarTurnosYProgramarParaMascota(Mascota mascota, TipoVacuna tipoVacuna) {
+        TurnosController controller = cargarVista("/view/TurnosView.fxml", btnTurnos);
+        if (controller != null && mascota != null) {
+            Platform.runLater(() -> controller.handleNuevoTurnoParaMascotaYVacuna(mascota, tipoVacuna));
+        }
     }
 
     @FXML

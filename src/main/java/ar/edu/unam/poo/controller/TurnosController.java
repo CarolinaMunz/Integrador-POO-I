@@ -7,7 +7,9 @@ import ar.edu.unam.poo.model.DetalleServicio;
 import ar.edu.unam.poo.model.Mascota;
 import ar.edu.unam.poo.model.Servicio;
 import ar.edu.unam.poo.model.TipoEstado;
+import ar.edu.unam.poo.model.TipoVacuna;
 import ar.edu.unam.poo.model.Turno;
+import ar.edu.unam.poo.model.Vacunacion;
 import ar.edu.unam.poo.model.Veterinario;
 import ar.edu.unam.poo.service.ClienteService;
 import ar.edu.unam.poo.service.ServicioService;
@@ -554,13 +556,23 @@ public class TurnosController implements Initializable {
 
     @FXML
     public void handleNuevoTurno() {
-        handleNuevoTurnoConParametros(fechaSeleccionada != null ? fechaSeleccionada : LocalDate.now(), "10:00");
+        handleNuevoTurnoConParametros(null, null, fechaSeleccionada != null ? fechaSeleccionada : LocalDate.now(), "10:00");
     }
 
     public void handleNuevoTurnoConParametros(LocalDate fechaInicial, String horaInicial) {
+        handleNuevoTurnoConParametros(null, null, fechaInicial, horaInicial);
+    }
+
+    public void handleNuevoTurnoParaMascotaYVacuna(Mascota preMascota, TipoVacuna preTipoVacuna) {
+        handleNuevoTurnoConParametros(preMascota, preTipoVacuna, LocalDate.now(), "10:00");
+    }
+
+    public void handleNuevoTurnoConParametros(Mascota preMascota, TipoVacuna preTipoVacuna, LocalDate fechaInicial, String horaInicial) {
         Dialog<Boolean> dialog = new Dialog<>();
         dialog.setTitle("Programar Nuevo Turno");
-        dialog.setHeaderText("Complete los datos para agendar el turno veterinario");
+        dialog.setHeaderText(preMascota != null
+                ? "Agendar turno de revacunación para " + preMascota.getNombre()
+                : "Complete los datos para agendar el turno veterinario");
 
         ButtonType btnAgendar = new ButtonType("Agendar Turno", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(btnAgendar, ButtonType.CANCEL);
@@ -599,7 +611,6 @@ public class TurnosController implements Initializable {
                     .toList();
             cbCliente.setItems(FXCollections.observableArrayList(filtrados));
             if (!filtrados.isEmpty() && !filtro.isEmpty()) {
-                // Si coincide exactamente con el DNI, seleccionarlo
                 Optional<Cliente> exacto = filtrados.stream()
                         .filter(c -> c.getDni() != null && c.getDni().trim().equalsIgnoreCase(filtro))
                         .findFirst();
@@ -659,10 +670,36 @@ public class TurnosController implements Initializable {
                     cbMascota.setPromptText("Seleccione una mascota...");
                     lblInfoMascotas.setText(mascotasCli.size() + " mascota(s) activa(s) encontrada(s).");
                     lblInfoMascotas.setStyle("-fx-font-size: 11px; -fx-text-fill: #0d9488;");
-                    cbMascota.setValue(mascotasCli.get(0));
+
+                    // Si venimos con preMascota, seleccionarla específicamente
+                    if (preMascota != null) {
+                        for (Mascota m : mascotasCli) {
+                            if (m.getNroFicha().equals(preMascota.getNroFicha())) {
+                                cbMascota.setValue(m);
+                                break;
+                            }
+                        }
+                    }
+                    if (cbMascota.getValue() == null) {
+                        cbMascota.setValue(mascotasCli.get(0));
+                    }
                 }
             }
         });
+
+        // Preseleccionar Cliente y Mascota si vienen como parámetros
+        if (preMascota != null && preMascota.getCliente() != null) {
+            Long cliId = preMascota.getCliente().getId();
+            for (Cliente c : todosClientes) {
+                if (c.getId().equals(cliId)) {
+                    cbCliente.setValue(c);
+                    break;
+                }
+            }
+            if (cbCliente.getValue() == null) {
+                cbCliente.setValue(preMascota.getCliente());
+            }
+        }
 
         // 3. Veterinarios
         List<Veterinario> todosVeterinarios = veterinarioService.listarVeterinarios();
@@ -727,6 +764,8 @@ public class TurnosController implements Initializable {
 
             if (actual != null && habilitados.contains(actual)) {
                 cbVet.setValue(actual);
+            } else if (!habilitados.isEmpty()) {
+                cbVet.setValue(habilitados.get(0));
             } else {
                 cbVet.setValue(null);
             }
@@ -746,6 +785,14 @@ public class TurnosController implements Initializable {
         for (Servicio s : todosServicios) {
             CheckBox cb = new CheckBox(s.getNombre() + " ($" + s.getPrecio() + ", " + s.getDuracion() + " min)");
             cb.setUserData(s);
+
+            // Si se pasa un preTipoVacuna, marcar la casilla de la vacuna correspondiente
+            if (preTipoVacuna != null && s instanceof Vacunacion vac && vac.getTipoVacuna() != null) {
+                if (vac.getTipoVacuna().getId().equals(preTipoVacuna.getId())) {
+                    cb.setSelected(true);
+                }
+            }
+
             cb.setOnAction(e -> actualizarFiltroVeterinarios.run());
             checkBoxes.add(cb);
             boxServicios.getChildren().add(cb);
