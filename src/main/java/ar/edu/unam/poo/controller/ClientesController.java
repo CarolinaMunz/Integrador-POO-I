@@ -313,7 +313,7 @@ public class ClientesController implements Initializable {
     public void handleVerHistorial() {
         Mascota m = tblMascotas.getSelectionModel().getSelectedItem();
         if (m != null && MainController.getInstance() != null) {
-            MainController.getInstance().mostrarHistorial();
+            MainController.getInstance().mostrarHistorial(m);
         }
     }
 

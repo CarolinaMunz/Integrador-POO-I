@@ -105,12 +105,15 @@ public class TipoVacuna {
         if (o == null || getClass() != o.getClass())
             return false;
         TipoVacuna that = (TipoVacuna) o;
-        return Objects.equals(id, that.id) || Objects.equals(nombreComercial, that.nombreComercial);
+        if (id != null && that.id != null) {
+            return Objects.equals(id, that.id);
+        }
+        return nombreComercial != null && Objects.equals(nombreComercial, that.nombreComercial);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nombreComercial);
+        return nombreComercial != null ? Objects.hash(nombreComercial) : getClass().hashCode();
     }
 
     @Override

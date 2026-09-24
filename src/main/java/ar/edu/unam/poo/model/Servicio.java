@@ -106,12 +106,12 @@ public abstract class Servicio {
         if (o == null || getClass() != o.getClass())
             return false;
         Servicio servicio = (Servicio) o;
-        return Objects.equals(id, servicio.id);
+        return id != null && Objects.equals(id, servicio.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return getClass().hashCode();
     }
 
     @Override

@@ -165,12 +165,12 @@ public class Mascota {
         if (o == null || getClass() != o.getClass())
             return false;
         Mascota mascota = (Mascota) o;
-        return Objects.equals(nroFicha, mascota.nroFicha);
+        return nroFicha != null && Objects.equals(nroFicha, mascota.nroFicha);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(nroFicha);
+        return getClass().hashCode();
     }
 
     @Override

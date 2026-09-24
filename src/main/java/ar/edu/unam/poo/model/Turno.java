@@ -247,12 +247,12 @@ public class Turno {
         if (o == null || getClass() != o.getClass())
             return false;
         Turno turno = (Turno) o;
-        return Objects.equals(id, turno.id);
+        return id != null && Objects.equals(id, turno.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return getClass().hashCode();
     }
 
     @Override

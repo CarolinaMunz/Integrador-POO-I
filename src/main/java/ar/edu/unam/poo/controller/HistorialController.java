@@ -86,6 +86,24 @@ public class HistorialController implements Initializable {
         cbMascotas.setItems(FXCollections.observableArrayList(mascotas));
     }
 
+    public void seleccionarMascota(Mascota mascota) {
+        if (mascota == null) {
+            return;
+        }
+        Mascota match = cbMascotas.getItems().stream()
+                .filter(m -> m.getNroFicha() != null && m.getNroFicha().equals(mascota.getNroFicha()))
+                .findFirst()
+                .orElse(null);
+
+        if (match != null) {
+            cbMascotas.setValue(match);
+        } else {
+            cbMascotas.getItems().add(mascota);
+            cbMascotas.setValue(mascota);
+        }
+        handleSeleccionMascota();
+    }
+
     @FXML
     public void handleSeleccionMascota() {
         Mascota m = cbMascotas.getValue();
