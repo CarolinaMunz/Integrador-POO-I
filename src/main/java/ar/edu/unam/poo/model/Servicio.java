@@ -103,15 +103,15 @@ public abstract class Servicio {
     public boolean equals(Object o) {
         if (this == o)
             return true;
-        if (o == null || getClass() != o.getClass())
+        if (!(o instanceof Servicio))
             return false;
         Servicio servicio = (Servicio) o;
-        return Objects.equals(id, servicio.id);
+        return id != null && Objects.equals(id, servicio.getId());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Servicio.class.hashCode();
     }
 
     @Override

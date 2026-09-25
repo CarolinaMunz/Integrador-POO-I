@@ -107,12 +107,15 @@ public abstract class Persona {
         if (o == null || getClass() != o.getClass())
             return false;
         Persona persona = (Persona) o;
-        return Objects.equals(id, persona.id) || (dni != null && Objects.equals(dni, persona.dni));
+        if (id != null && persona.id != null) {
+            return Objects.equals(id, persona.id);
+        }
+        return dni != null && Objects.equals(dni, persona.dni);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, dni);
+        return dni != null ? Objects.hash(dni) : getClass().hashCode();
     }
 
     @Override

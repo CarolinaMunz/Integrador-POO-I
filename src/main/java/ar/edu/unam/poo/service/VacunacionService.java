@@ -5,6 +5,7 @@ import ar.edu.unam.poo.model.HistorialMedico;
 import ar.edu.unam.poo.model.Mascota;
 import ar.edu.unam.poo.model.TipoVacuna;
 import ar.edu.unam.poo.model.Vacunacion;
+import ar.edu.unam.poo.model.Veterinario;
 import ar.edu.unam.poo.repository.HistorialMedicoRepository;
 import ar.edu.unam.poo.repository.MascotaRepository;
 import ar.edu.unam.poo.repository.ServicioRepository;
@@ -35,9 +36,45 @@ public class VacunacionService {
     }
 
     /**
-     * Retorna todas las vacunas que están vencidas o por vencer en los próximos 30
-     * días
-     * para todas las mascotas activas en el sistema.
+     * Retorna todas las aplicaciones de vacunas registradas en la historia clínica
+     * de todas las mascotas (historial completo de dosis aplicadas).
+     */
+    public List<AplicacionVacunaDTO> listarTodasLasVacunasAplicadas() {
+        List<AplicacionVacunaDTO> lista = new ArrayList<>();
+        List<HistorialMedico> historiales = historialMedicoRepository.findAllConDetalles();
+
+        for (HistorialMedico hm : historiales) {
+            if (hm.getTurno() != null && hm.getTurno().getDetalles() != null) {
+                Veterinario vet = hm.getTurno().getVeterinario();
+                LocalDate fechaAplicacion = hm.getFechaAtencion().toLocalDate();
+
+                for (DetalleServicio ds : hm.getTurno().getDetalles()) {
+                    if (ds.getServicio() instanceof Vacunacion vac) {
+                        TipoVacuna tv = vac.getTipoVacuna();
+                        LocalDate fechaVencimiento = tv != null ? tv.getFechaVencimiento(fechaAplicacion) : null;
+
+                        AplicacionVacunaDTO dto = new AplicacionVacunaDTO(
+                                hm.getMascota(),
+                                tv,
+                                vac.getNombre(),
+                                fechaAplicacion,
+                                fechaVencimiento,
+                                vet,
+                                hm.getDiagnostico(),
+                                hm.getTratamiento(),
+                                hm.getObservaciones()
+                        );
+                        lista.add(dto);
+                    }
+                }
+            }
+        }
+        return lista;
+    }
+
+    /**
+     * Retorna el estado de alerta preventiva para cada tipo de vacuna según la última
+     * dosis aplicada en cada mascota activa.
      */
     public List<AlertaVacunacion> obtenerAlertasVacunacion() {
         List<AlertaVacunacion> alertas = new ArrayList<>();

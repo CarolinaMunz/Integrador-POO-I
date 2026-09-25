@@ -29,10 +29,8 @@
             <property name="jakarta.persistence.jdbc.user" value="sa"/>
             <property name="jakarta.persistence.jdbc.password" value=""/>
 
-            <!-- Configuración de Hibernate -->
-            <property name="hibernate.dialect" value="org.hibernate.dialect.H2Dialect"/>
-            <!-- Rebuild del esquema local para evitar dejar tablas antiguas sin columnas nuevas como activo -->
-            <property name="hibernate.hbm2ddl.auto" value="create-drop"/>
+            <!-- Configuración de Hibernate: persistir datos en archivo local -->
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
             <property name="hibernate.show_sql" value="false"/>
             <property name="hibernate.format_sql" value="true"/>
             <property name="hibernate.highlight_sql" value="true"/>

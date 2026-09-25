@@ -31,6 +31,48 @@ public class TurnoRepository extends BaseRepository {
         }
     }
 
+    public List<Turno> findAllConDetalles() {
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                    "SELECT DISTINCT t FROM Turno t " +
+                            "LEFT JOIN FETCH t.detalles d " +
+                            "LEFT JOIN FETCH d.servicio " +
+                            "LEFT JOIN FETCH t.mascota m " +
+                            "LEFT JOIN FETCH m.cliente " +
+                            "LEFT JOIN FETCH t.veterinario " +
+                            "ORDER BY t.fechaHora DESC",
+                    Turno.class)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Turno> findByRango(LocalDate desde, LocalDate hasta) {
+        LocalDateTime inicio = desde.atStartOfDay();
+        LocalDateTime fin = hasta.atTime(23, 59, 59);
+
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                    "SELECT DISTINCT t FROM Turno t " +
+                            "LEFT JOIN FETCH t.detalles d " +
+                            "LEFT JOIN FETCH d.servicio " +
+                            "LEFT JOIN FETCH t.mascota m " +
+                            "LEFT JOIN FETCH m.cliente " +
+                            "LEFT JOIN FETCH t.veterinario " +
+                            "WHERE t.fechaHora BETWEEN :inicio AND :fin " +
+                            "ORDER BY t.fechaHora ASC",
+                    Turno.class)
+                    .setParameter("inicio", inicio)
+                    .setParameter("fin", fin)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
     public List<Turno> findByFecha(LocalDate fecha) {
         LocalDateTime inicioDia = fecha.atStartOfDay();
         LocalDateTime finDia = fecha.atTime(23, 59, 59);

@@ -1,5 +1,8 @@
 package ar.edu.unam.poo.controller;
 
+import ar.edu.unam.poo.model.Mascota;
+import ar.edu.unam.poo.model.TipoVacuna;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -48,9 +51,23 @@ public class MainController implements Initializable {
         cargarVista("/view/TurnosView.fxml", btnTurnos);
     }
 
+    public void mostrarTurnosYProgramarParaMascota(Mascota mascota, TipoVacuna tipoVacuna) {
+        TurnosController controller = cargarVista("/view/TurnosView.fxml", btnTurnos);
+        if (controller != null && mascota != null) {
+            Platform.runLater(() -> controller.handleNuevoTurnoParaMascotaYVacuna(mascota, tipoVacuna));
+        }
+    }
+
     @FXML
     public void mostrarHistorial() {
-        cargarVista("/view/HistorialView.fxml", btnHistorial);
+        mostrarHistorial(null);
+    }
+
+    public void mostrarHistorial(Mascota mascota) {
+        HistorialController controller = cargarVista("/view/HistorialView.fxml", btnHistorial);
+        if (controller != null && mascota != null) {
+            controller.seleccionarMascota(mascota);
+        }
     }
 
     @FXML
@@ -63,16 +80,18 @@ public class MainController implements Initializable {
         cargarVista("/view/VeterinariosServiciosView.fxml", btnVeterinarios);
     }
 
-    private void cargarVista(String fxmlPath, Button botonActivo) {
+    private <T> T cargarVista(String fxmlPath, Button botonActivo) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
             Parent vista = loader.load();
             contentPane.getChildren().setAll(vista);
 
             actualizarBotonActivo(botonActivo);
+            return loader.getController();
         } catch (IOException e) {
             e.printStackTrace();
             System.err.println("Error al cargar la vista " + fxmlPath + ": " + e.getMessage());
+            return null;
         }
     }
 

@@ -102,7 +102,15 @@ public class TurnoService {
             }
         }
 
-        // 3. Validar reglas particulares de cada servicio
+        // 3. Validar que el veterinario brinde todos los servicios solicitados
+        for (Servicio s : servicios) {
+            if (!veterinario.brindaServicio(s)) {
+                throw new ReglaNegocioException("El profesional " + veterinario.getNombreCompleto() +
+                        " no está habilitado para brindar el servicio: " + s.getNombre() + ".");
+            }
+        }
+
+        // 4. Validar reglas particulares de cada servicio
         for (Servicio s : servicios) {
             if (s instanceof Vacunacion vac) {
                 validarVacunaNoVigente(mascota, vac.getTipoVacuna(), fechaHora.toLocalDate());
@@ -202,6 +210,17 @@ public class TurnoService {
             fecha = LocalDate.now();
         }
         return turnoRepository.findByFecha(fecha);
+    }
+
+    public List<Turno> listarTodosLosTurnos() {
+        return turnoRepository.findAllConDetalles();
+    }
+
+    public List<Turno> listarTurnosPorRango(LocalDate desde, LocalDate hasta) {
+        if (desde == null || hasta == null) {
+            return listarTodosLosTurnos();
+        }
+        return turnoRepository.findByRango(desde, hasta);
     }
 
     public Optional<Turno> buscarTurnoPorId(Long id) {

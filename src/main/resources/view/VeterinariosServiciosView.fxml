@@ -14,49 +14,53 @@
         <Label text="Configuración del cuerpo médico profesional y oferta de servicios clínicos con sus aranceles y duraciones." styleClass="page-description" />
     </VBox>
 
-    <SplitPane dividerPositions="0.5" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
-        <!-- PANEL IZQUIERDO: VETERINARIOS -->
+    <SplitPane orientation="VERTICAL" dividerPositions="0.5" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+        <!-- PANEL SUPERIOR: VETERINARIOS -->
         <VBox spacing="12.0" styleClass="card">
             <HBox spacing="10.0" alignment="CENTER_LEFT">
-                <Label text="Veterinarios del Staff" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;" />
+                <Label text="Veterinarios del Staff" style="-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #1e293b;" />
                 <Region HBox.hgrow="ALWAYS" />
-                <Button text="+ Nuevo Veterinario" styleClass="btn-primary" onAction="#handleNuevoVeterinario" />
-            </HBox>
-
-            <HBox spacing="8.0" alignment="CENTER_RIGHT">
-                <Button text="Editar" styleClass="btn-secondary" onAction="#handleEditarVeterinario" />
+                <Button text="Editar Veterinario" styleClass="btn-secondary" onAction="#handleEditarVeterinario" />
                 <Button text="Baja Lógica" styleClass="btn-danger" onAction="#handleBajaVeterinario" />
+                <Button text="+ Nuevo Veterinario" styleClass="btn-primary" onAction="#handleNuevoVeterinario" />
             </HBox>
 
             <TableView fx:id="tblVeterinarios" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="colVetMatricula" text="Matrícula" prefWidth="95.0" />
-                    <TableColumn fx:id="colVetNombre" text="Nombre y Apellido" prefWidth="170.0" />
-                    <TableColumn fx:id="colVetEspecialidades" text="Especialidades" prefWidth="200.0" />
+                    <TableColumn fx:id="colVetMatricula" text="Matrícula" prefWidth="100.0" />
+                    <TableColumn fx:id="colVetNombre" text="Nombre y Apellido" prefWidth="180.0" />
+                    <TableColumn fx:id="colVetDni" text="DNI" prefWidth="100.0" />
+                    <TableColumn fx:id="colVetTelefono" text="Teléfono" prefWidth="120.0" />
+                    <TableColumn fx:id="colVetEmail" text="Email" prefWidth="180.0" />
+                    <TableColumn fx:id="colVetEspecialidades" text="Especialidades" prefWidth="160.0" />
+                    <TableColumn fx:id="colVetServicios" text="Servicios Habilitados" prefWidth="220.0" />
                 </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                </columnResizePolicy>
             </TableView>
         </VBox>
 
-        <!-- PANEL DERECHO: SERVICIOS -->
+        <!-- PANEL INFERIOR: SERVICIOS -->
         <VBox spacing="12.0" styleClass="card">
             <HBox spacing="10.0" alignment="CENTER_LEFT">
-                <Label text="Catálogo de Servicios Clínicos" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;" />
+                <Label text="Catálogo de Servicios Clínicos" style="-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #1e293b;" />
                 <Region HBox.hgrow="ALWAYS" />
-                <Button text="+ Nuevo Servicio" styleClass="btn-primary" onAction="#handleNuevoServicio" />
-            </HBox>
-
-            <HBox spacing="8.0" alignment="CENTER_RIGHT">
-                <Button text="Editar" styleClass="btn-secondary" onAction="#handleEditarServicio" />
+                <Button text="Editar Servicio" styleClass="btn-secondary" onAction="#handleEditarServicio" />
                 <Button text="Baja Lógica" styleClass="btn-danger" onAction="#handleBajaServicio" />
+                <Button text="+ Nuevo Servicio" styleClass="btn-primary" onAction="#handleNuevoServicio" />
             </HBox>
 
             <TableView fx:id="tblServicios" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="colSerNombre" text="Servicio" prefWidth="180.0" />
-                    <TableColumn fx:id="colSerPrecio" text="Precio Base ($)" prefWidth="110.0" />
-                    <TableColumn fx:id="colSerDuracion" text="Duración (min)" prefWidth="100.0" />
-                    <TableColumn fx:id="colSerTipo" text="Tipo" prefWidth="90.0" />
+                    <TableColumn fx:id="colSerNombre" text="Nombre del Servicio" prefWidth="240.0" />
+                    <TableColumn fx:id="colSerTipo" text="Tipo de Servicio" prefWidth="140.0" />
+                    <TableColumn fx:id="colSerPrecio" text="Precio Base ($)" prefWidth="130.0" />
+                    <TableColumn fx:id="colSerDuracion" text="Duración (min)" prefWidth="130.0" />
                 </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                </columnResizePolicy>
             </TableView>
         </VBox>
     </SplitPane>
