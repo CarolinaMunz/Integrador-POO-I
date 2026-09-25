@@ -21,32 +21,24 @@ import ar.edu.unam.poo.repository.VeterinarioRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
- * Carga datos iniciales de prueba en caso de base de datos vacía
- * y asegura la presencia de datos de demostración para alertas de vacunación.
+ * Carga únicamente los datos iniciales de prueba limpios cuando la base de datos está vacía.
  */
 public class DataInitializerService {
 
     private final VeterinarioRepository vetRepo = new VeterinarioRepository();
     private final ServicioRepository servRepo = new ServicioRepository();
     private final ClienteRepository cliRepo = new ClienteRepository();
-    private final MascotaRepository mascotaRepo = new MascotaRepository();
     private final TurnoRepository turnoRepo = new TurnoRepository();
     private final HistorialMedicoRepository histRepo = new HistorialMedicoRepository();
-    private final VacunacionService vacunacionService = new VacunacionService();
 
     public void inicializarSiEsNecesario() {
-        if (vetRepo.findAll().isEmpty()) {
-            cargarDatosCompletosBase();
+        if (!vetRepo.findAll().isEmpty()) {
+            return; // La base de datos ya contiene datos, no duplicar nada
         }
 
-        asegurarAlertasVacunacionDemo();
-    }
-
-    private void cargarDatosCompletosBase() {
-        System.out.println("Cargando datos iniciales de demostración...");
+        System.out.println("Inicializando base de datos con datos limpios de prueba...");
 
         // 1. Tipos de Vacuna
         TipoVacuna tvAntirrabica = new TipoVacuna("Rabisin / Antirrábica", "Rabia", 12);
@@ -125,7 +117,7 @@ public class DataInitializerService {
         c2.agregarMascota(m3);
         cliRepo.save(c2);
 
-        // 5. Turnos y aplicaciones de vacunas
+        // 5. Turnos y atenciones médicas
         // a) Vacunación VIGENTE para Milo (aplicada hace 15 días)
         Turno turnoVigente = new Turno(LocalDateTime.now().minusDays(15).withHour(10).withMinute(0), m1, v1);
         turnoVigente.agregarDetalle(consultaGeneral);
@@ -142,7 +134,7 @@ public class DataInitializerService {
         turnoVigente.setHistorialMedico(hmVigente);
         turnoRepo.update(turnoVigente);
 
-        // b) Vacunación VENCIDA para Luna (Triple Felina aplicada hace 14 meses -> vencida hace 2 meses)
+        // b) Vacunación VENCIDA para Luna (Triple Felina aplicada hace 14 meses)
         Turno turnoVencida = new Turno(LocalDateTime.now().minusMonths(14).withHour(11).withMinute(30), m2, v2);
         turnoVencida.agregarDetalle(consultaGeneral);
         turnoVencida.agregarDetalle(vacTripleFelina);
@@ -158,7 +150,7 @@ public class DataInitializerService {
         turnoVencida.setHistorialMedico(hmVencida);
         turnoRepo.update(turnoVencida);
 
-        // c) Vacunación PRÓXIMA A VENCER para Thor (Séxtuple aplicada hace 11 meses y 20 días -> vence en 10 días)
+        // c) Vacunación PRÓXIMA A VENCER para Thor (Séxtuple aplicada hace 11 meses y 20 días)
         Turno turnoProxima = new Turno(LocalDateTime.now().minusMonths(12).plusDays(10).withHour(16).withMinute(0), m3, v1);
         turnoProxima.agregarDetalle(consultaGeneral);
         turnoProxima.agregarDetalle(vacSextuple);
@@ -185,100 +177,6 @@ public class DataInitializerService {
         turnoManana.agregarDetalle(peluCanina);
         turnoRepo.save(turnoManana);
 
-        System.out.println("Datos iniciales cargados exitosamente.");
-    }
-
-    /**
-     * Asegura que existan registros para probar las alertas de vencimiento (Vencida y Próxima a vencer),
-     * incluso si la base de datos ya contenía datos previamente.
-     */
-    public void asegurarAlertasVacunacionDemo() {
-        try {
-            List<AlertaVacunacion> alertas = vacunacionService.obtenerAlertasVacunacion();
-            boolean tieneVencida = alertas.stream().anyMatch(AlertaVacunacion::isVencida);
-            boolean tieneProxima = alertas.stream().anyMatch(AlertaVacunacion::isProximaAVencer);
-
-            if (tieneVencida && tieneProxima) {
-                return; // Ya existen alertas de ambos tipos
-            }
-
-            List<Mascota> mascotas = mascotaRepo.findActivas();
-            List<Veterinario> vets = vetRepo.findAll();
-            List<TipoVacuna> tiposVacuna = servRepo.findAllTiposVacuna();
-
-            if (mascotas.isEmpty() || vets.isEmpty() || tiposVacuna.isEmpty()) {
-                return;
-            }
-
-            Veterinario vet = vets.get(0);
-
-            // 1. Agregar vacuna vencida si no hay
-            if (!tieneVencida) {
-                Mascota mascGato = mascotas.stream()
-                        .filter(m -> m.getEspecie() == EspecieAnimal.GATO)
-                        .findFirst()
-                        .orElse(mascotas.get(0));
-
-                TipoVacuna tvFelina = tiposVacuna.stream()
-                        .filter(tv -> tv.getNombreComercial().toLowerCase().contains("felin") || tv.getNombreComercial().toLowerCase().contains("triple"))
-                        .findFirst()
-                        .orElse(tiposVacuna.get(0));
-
-                Vacunacion vacServ = new Vacunacion("Vacunación " + tvFelina.getNombreComercial(), new BigDecimal("16000.00"), 15, tvFelina, 1);
-                servRepo.save(vacServ);
-                vet.agregarServicio(vacServ);
-                vetRepo.update(vet);
-
-                Turno tVenc = new Turno(LocalDateTime.now().minusMonths(14).withHour(10).withMinute(0), mascGato, vet);
-                tVenc.agregarDetalle(vacServ);
-                tVenc.confirmar();
-                tVenc.atender();
-                turnoRepo.save(tVenc);
-
-                HistorialMedico hmVenc = new HistorialMedico(tVenc,
-                        "Control clínico felino anual.",
-                        "Aplicación de vacuna " + tvFelina.getNombreComercial(),
-                        "Requiere refuerzo anual.");
-                histRepo.save(hmVenc);
-                tVenc.setHistorialMedico(hmVenc);
-                turnoRepo.update(tVenc);
-            }
-
-            // 2. Agregar vacuna próxima a vencer si no hay
-            if (!tieneProxima) {
-                Mascota mascPerro = mascotas.stream()
-                        .filter(m -> m.getEspecie() == EspecieAnimal.PERRO)
-                        .reduce((first, second) -> second)
-                        .orElse(mascotas.get(0));
-
-                TipoVacuna tvSext = tiposVacuna.stream()
-                        .filter(tv -> tv.getNombreComercial().toLowerCase().contains("séxtuple") || tv.getNombreComercial().toLowerCase().contains("sextuple"))
-                        .findFirst()
-                        .orElse(tiposVacuna.get(0));
-
-                Vacunacion vacServ = new Vacunacion("Vacunación " + tvSext.getNombreComercial(), new BigDecimal("18000.00"), 20, tvSext, 1);
-                servRepo.save(vacServ);
-                vet.agregarServicio(vacServ);
-                vetRepo.update(vet);
-
-                Turno tProx = new Turno(LocalDateTime.now().minusMonths(12).plusDays(10).withHour(15).withMinute(30), mascPerro, vet);
-                tProx.agregarDetalle(vacServ);
-                tProx.confirmar();
-                tProx.atender();
-                turnoRepo.save(tProx);
-
-                HistorialMedico hmProx = new HistorialMedico(tProx,
-                        "Plan preventivo canino.",
-                        "Aplicación de vacuna " + tvSext.getNombreComercial(),
-                        "Próximo refuerzo anual.");
-                histRepo.save(hmProx);
-                tProx.setHistorialMedico(hmProx);
-                turnoRepo.update(tProx);
-            }
-
-            System.out.println("Alertas de vacunación de demostración aseguradas con éxito.");
-        } catch (Exception e) {
-            System.err.println("Advertencia al asegurar alertas de vacunación demo: " + e.getMessage());
-        }
+        System.out.println("Datos iniciales cargados limpiamente.");
     }
 }
