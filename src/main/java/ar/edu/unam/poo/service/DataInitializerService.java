@@ -14,7 +14,6 @@ import ar.edu.unam.poo.model.Vacunacion;
 import ar.edu.unam.poo.model.Veterinario;
 import ar.edu.unam.poo.repository.ClienteRepository;
 import ar.edu.unam.poo.repository.HistorialMedicoRepository;
-import ar.edu.unam.poo.repository.MascotaRepository;
 import ar.edu.unam.poo.repository.ServicioRepository;
 import ar.edu.unam.poo.repository.TurnoRepository;
 import ar.edu.unam.poo.repository.VeterinarioRepository;
